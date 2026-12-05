@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abortion Laws and the Post-Midterm Map</title>
+<meta name="description" content="State abortion laws after the November 2026 midterms, with the seats Democrats won from Republicans, who controls each state government, and where voters can act by initiative.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<style>
+/* Layout: a printed-brief feel. Serif headings, a sans for data, a stat strip instead of cards, one map with a state panel, then the flip ledger and ballot record. */
+:root {
+  color-scheme: light;
+  --bg: #f7f5f2;
+  --surface: #ffffff;
+  --surface-2: #efebe6;
+  --ink: #1e1a1c;
+  --ink-2: #5f5760;
+  --ink-3: #8a8189;
+  --line: #e1dbd7;
+  --line-2: #c9c1c6;
+  --accent: #7c3d7d;
+  --accent-ink: #ffffff;
+  --focus: #2a6fd6;
+  --tier-total: #4f1a52;
+  --tier-early: #7c3d7d;
+  --tier-mid: #a56aa3;
+  --tier-legal: #c9a0c6;
+  --dem: #257de0;
+  --rep: #ec4647;
+  --dem-soft: #84b9f3;
+  --rep-soft: #f4a3a4;
+  --dem-deep: #1b64be;
+  --rep-deep: #b92f30;
+  --neutral: #a9a2ab;
+  --neutral-soft: #d8d2da;
+  --protect: #00977a;
+  --restrict: #d0641f;
+  --font-display: "Cardo", Georgia, "Times New Roman", serif;
+  --font-body: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --radius: 6px;
+  --shadow: 0 1px 2px rgba(30,26,28,.06), 0 8px 24px rgba(30,26,28,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #161316; --surface: #1f1b20; --surface-2: #2a252c;
+    --ink: #f1ecf2; --ink-2: #b2a8b5; --ink-3: #857b89;
+    --line: #322c35; --line-2: #463e4a;
+    --accent: #ae70b1; --accent-ink: #15111f; --focus: #6aabf1;
+    --tier-total: #d19dd3; --tier-early: #ae70b1; --tier-mid: #8e5491; --tier-legal: #6d3b70;
+    --dem: #338ced; --rep: #eb6263; --dem-soft: #2a5f9e; --rep-soft: #9b3a3b; --dem-deep: #6aabf1; --rep-deep: #f08a8b;
+    --neutral: #6f6673; --neutral-soft: #4a424e;
+    --protect: #22b394; --restrict: #ef7d35;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161316; --surface: #1f1b20; --surface-2: #2a252c;
+  --ink: #f1ecf2; --ink-2: #b2a8b5; --ink-3: #857b89;
+  --line: #322c35; --line-2: #463e4a;
+  --accent: #ae70b1; --accent-ink: #15111f; --focus: #6aabf1;
+  --tier-total: #d19dd3; --tier-early: #ae70b1; --tier-mid: #8e5491; --tier-legal: #6d3b70;
+  --dem: #338ced; --rep: #eb6263; --dem-soft: #2a5f9e; --rep-soft: #9b3a3b; --dem-deep: #6aabf1; --rep-deep: #f08a8b;
+  --neutral: #6f6673; --neutral-soft: #4a424e;
+  --protect: #22b394; --restrict: #ef7d35;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: 0; }
+h1 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.05; }
+h2 { font-size: 28px; line-height: 1.15; }
+h3 { font-size: 18px; }
+p { margin: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.muted { color: var(--ink-2); }
+.small { font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* header */
+.site-header { padding: 34px 0 0; }
+.site-header .wrap { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: flex-end; justify-content: space-between; }
+.eyebrow { font-family: var(--font-display); font-style: italic; font-size: 17px; color: var(--ink-2); margin-bottom: 8px; }
+.lede { max-width: 64ch; margin-top: 12px; color: var(--ink-2); font-size: 16px; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 4px; }
+.btn { border: 1px solid var(--line-2); background: var(--surface); border-radius: var(--radius); padding: 8px 14px; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn svg { width: 15px; height: 15px; }
+
+/* stat strip */
+.strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); margin: 26px 0 22px; }
+.stat-item { padding: 14px 14px 12px 0; margin-right: 14px; border-right: 1px solid var(--line); min-width: 0; }
+.stat-item:last-child { border-right: 0; margin-right: 0; }
+.stat-item .label { font-size: 12px; color: var(--ink-2); letter-spacing: .02em; min-height: 32px; line-height: 1.3; }
+.stat-item .value { font-weight: 700; font-size: 23px; line-height: 1.1; margin-top: 6px; white-space: nowrap; letter-spacing: -0.02em; }
+.stat-item .sub { font-size: 12px; color: var(--ink-2); margin-top: 4px; line-height: 1.35; }
+.stat-item .bar { margin-top: 8px; }
+.segbar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; gap: 2px; }
+.segbar span { display: block; height: 100%; }
+.segbar .d { background: var(--dem); }
+.segbar .r { background: var(--rep); }
+.segbar .n { background: var(--neutral); }
+.segbar .o { background: var(--neutral-soft); }
+@media (max-width: 1000px) { .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } .stat-item:nth-child(4) { border-right: 0; } }
+@media (max-width: 620px) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat-item:nth-child(4) { border-right: 1px solid var(--line); } .stat-item:nth-child(even) { border-right: 0; } }
+
+/* map section */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.layer-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 8px 10px; border-bottom: 1px solid var(--line); align-items: center; }
+.tab { border: 0; background: transparent; border-radius: var(--radius); padding: 7px 12px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.tab:hover { background: var(--surface-2); color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.map-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+.map-main { padding: 18px 18px 10px; min-width: 0; position: relative; }
+.map-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; margin-bottom: 6px; }
+.map-head h2 { font-size: 26px; }
+.map-head .muted { max-width: 60ch; font-size: 13px; margin-top: 2px; }
+.controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.controls label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.controls input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+.controls select { border: 1px solid var(--line-2); background: var(--surface); border-radius: var(--radius); padding: 5px 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 2px; font-size: 12.5px; color: var(--ink-2); align-items: center; }
+.legend .key { display: inline-flex; align-items: center; gap: 6px; }
+.legend .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
+.legend .sw.round { border-radius: 50%; width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--ink-3); }
+.legend .sw.hatch { background-color: var(--surface-2); background-image: repeating-linear-gradient(45deg, var(--ink-2) 0 2px, transparent 2px 5px); }
+svg.map { width: 100%; height: auto; display: block; }
+.state { stroke: var(--surface); stroke-width: 1; cursor: pointer; }
+.state:hover { stroke: var(--ink); stroke-width: 1.5; }
+.state.selected { stroke: var(--ink); stroke-width: 2.2; }
+.state.dim { opacity: .22; }
+.hatch.dim { opacity: 0 !important; }
+.state-label { font-family: var(--font-body); font-size: 10.5px; font-weight: 700; fill: #fff; pointer-events: none; paint-order: stroke; stroke: rgba(0,0,0,.35); stroke-width: 2px; stroke-linejoin: round; }
+.state-label.dark { fill: #1e1a1c; stroke: rgba(255,255,255,.55); }
+.state-label.dim { opacity: .3; }
+.flip-marker { cursor: pointer; }
+.flip-marker circle { fill: var(--dem); stroke: var(--surface); stroke-width: 2.5; }
+.flip-marker.uncalled circle { stroke-dasharray: 3 2; }
+.flip-marker text { font-family: var(--font-body); font-size: 10.5px; font-weight: 700; fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.smallstate text { font-size: 10px; font-weight: 600; fill: var(--ink-2); pointer-events: none; }
+.smallstate text.dim { opacity: .35; }
+.map-tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); padding: 8px 10px; border-radius: var(--radius); font-size: 12.5px; line-height: 1.4; box-shadow: var(--shadow); max-width: 260px; z-index: 5; opacity: 0; transition: opacity .1s; }
+.map-tip strong { font-family: var(--font-display); font-size: 15px; display: block; margin-bottom: 2px; }
+.map-tip .row { display: flex; justify-content: space-between; gap: 12px; }
+.map-tip .row span:last-child { font-weight: 600; text-align: right; }
+.map-foot { display: flex; justify-content: flex-end; margin-top: 6px; }
+
+/* state panel */
+.drawer { border-left: 1px solid var(--line); min-height: 560px; max-height: 760px; display: flex; flex-direction: column; min-width: 0; }
+.drawer-empty { padding: 24px 20px; color: var(--ink-2); font-size: 14px; }
+.drawer-empty h3 { color: var(--ink); margin-bottom: 10px; font-size: 22px; }
+.drawer-empty ul { margin: 8px 0 0; padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.drawer-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.drawer-head h2 { font-size: 28px; }
+.drawer-head .close { border: 0; background: transparent; font-size: 22px; line-height: 1; padding: 2px 6px; color: var(--ink-2); border-radius: var(--radius); }
+.drawer-head .close:hover { background: var(--surface-2); color: var(--ink); }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.pill.tier { color: #fff; }
+.pill.tier.total { background: var(--tier-total); }
+.pill.tier.early { background: var(--tier-early); }
+.pill.tier.mid { background: var(--tier-mid); }
+.pill.tier.legal { background: var(--tier-legal); color: var(--ink); }
+:root[data-theme="dark"] .pill.tier.total, :root[data-theme="dark"] .pill.tier.early { color: var(--ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.tier.total, :root:not([data-theme="light"]) .pill.tier.early { color: var(--ink); } :root:not([data-theme="light"]) .pill.tier.legal { color: #fff; } }
+:root[data-theme="dark"] .pill.tier.legal { color: #fff; }
+.pill.party { background: var(--surface-2); color: var(--ink); }
+.pill.party.D .dot { background: var(--dem); }
+.pill.party.R .dot { background: var(--rep); }
+.pill.party.I .dot, .pill.party.split .dot, .pill.party.none .dot { background: var(--neutral); }
+.pill.status { background: var(--surface-2); color: var(--ink-2); font-weight: 500; }
+.pill.status.uncalled, .pill.status.recount, .pill.status.contested, .pill.status.runoff { background: var(--restrict); color: #fff; }
+.pill.flip { background: var(--dem); color: #fff; }
+.pill.flip.dr { background: var(--rep); }
+.pill.outcome { border: 1px solid var(--line-2); background: transparent; color: var(--ink); font-weight: 500; }
+.pill.outcome.passed-protect { background: var(--protect); border-color: var(--protect); color: #fff; font-weight: 600; }
+.pill.outcome.failed-protect .dot, .pill.outcome.passed-restrict .dot { background: var(--restrict); }
+.pill.outcome.failed-restrict .dot { background: var(--protect); }
+.drawer-body { padding: 4px 18px 18px; overflow: auto; flex: 1; }
+.block { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.block:last-child { border-bottom: 0; }
+.block h3 { font-family: var(--font-body); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; font-weight: 700; }
+.kv { display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; font-size: 13.5px; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; }
+.row-bar { display: grid; grid-template-columns: 88px 1fr auto; gap: 8px; align-items: center; font-size: 13.5px; margin-bottom: 8px; }
+.row-bar .segbar { height: 9px; }
+.row-bar .counts { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+.flipcard { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-top: 10px; background: var(--bg); }
+.flipcard .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.flipcard .seat { font-weight: 700; font-size: 15px; }
+.flipcard .who { margin-top: 6px; font-size: 13.5px; }
+.flipcard .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 8px; }
+.stat .l { font-size: 10.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+.stat .v { font-weight: 700; font-size: 16px; margin-top: 2px; }
+.stat .v.d { color: var(--dem-deep); }
+.stat .v.r { color: var(--rep-deep); }
+.flipcard .note { margin-top: 8px; font-size: 12.5px; color: var(--ink-2); }
+.measure { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.measure:first-of-type { border-top: 0; }
+.measure .yr { font-weight: 700; color: var(--ink-2); }
+.measure .nm { font-weight: 600; }
+.measure .nt { font-size: 12.5px; color: var(--ink-2); }
+.srcs { font-size: 12px; color: var(--ink-3); word-break: break-all; }
+.srcs a { color: var(--ink-3); }
+
+/* sections */
+section.block-section { margin-top: 40px; }
+.section-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 12px; }
+.section-head p { color: var(--ink-2); max-width: 70ch; font-size: 14px; margin-top: 4px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.filters .group { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.filters .lbl { font-size: 12px; color: var(--ink-2); margin-right: 4px; }
+.chip { border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 600; background: var(--surface); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.chip .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip[aria-pressed="true"] .sw { outline: 1px solid var(--bg); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; white-space: nowrap; background: var(--surface); position: sticky; top: 0; }
+th button { border: 0; background: transparent; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; display: inline-flex; gap: 4px; align-items: center; }
+th button:hover { color: var(--ink); }
+th .arrow { opacity: .5; }
+th[aria-sort] .arrow { opacity: 1; color: var(--accent); }
+td.num, th.num { text-align: right; }
+td .sub { display: block; font-size: 12px; color: var(--ink-2); }
+tr.rowlink { cursor: pointer; }
+tr.rowlink:hover td { background: var(--surface-2); }
+.margin-bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--dem); vertical-align: middle; margin-right: 6px; }
+.trump-cell { white-space: nowrap; }
+.trump-cell .yr { display: inline-block; width: 34px; font-size: 11.5px; color: var(--ink-3); text-align: left; }
+.trump-cell div { line-height: 1.5; }
+.empty { padding: 28px; text-align: center; color: var(--ink-2); }
+.count-note { font-size: 12.5px; color: var(--ink-2); padding: 10px 14px; }
+
+/* ballot record */
+.years { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 14px; }
+.year-col h3 { font-size: 26px; margin-bottom: 6px; }
+.year-col .sub { font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
+.mcard { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 8px; background: var(--bg); cursor: pointer; }
+.mcard:hover { border-color: var(--accent); }
+.mcard .st { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.mcard .nm { font-size: 13px; }
+.mcard .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--ink-2); align-items: center; }
+.mcard .nt { margin-top: 6px; }
+
+/* sources */
+.sources { padding: 18px; font-size: 13.5px; color: var(--ink-2); }
+.sources ul { margin: 8px 0 0; padding-left: 18px; }
+.sources li { margin-bottom: 5px; word-break: break-word; }
+.method { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 32px; }
+footer { padding: 28px 0 40px; color: var(--ink-3); font-size: 12.5px; }
+.statetable td.tiercell { white-space: nowrap; }
+
+/* presentation mode */
+body.present { overflow: hidden; }
+body.present .site-header, body.present .strip, body.present section.block-section, body.present footer, body.present .map-foot { display: none; }
+body.present .wrap { max-width: none; padding: 0; }
+body.present .map-section { position: fixed; inset: 0; margin: 0; border-radius: 0; border: 0; display: flex; flex-direction: column; background: var(--bg); z-index: 50; }
+body.present .map-body { flex: 1; grid-template-columns: minmax(0, 1fr) 400px; min-height: 0; align-items: stretch; }
+body.present .map-main { display: flex; flex-direction: column; padding: 20px 36px 16px; }
+body.present .map-head h2 { font-size: 40px; }
+body.present .map-head .muted { font-size: 17px; max-width: 80ch; }
+body.present .legend { font-size: 15px; gap: 8px 22px; }
+body.present .legend .sw { width: 18px; height: 18px; }
+body.present svg.map { flex: 1; min-height: 0; max-height: calc(100vh - 180px); }
+body.present .drawer { min-height: 0; max-height: none; }
+body.present .layer-tabs .tab { font-size: 15px; padding: 8px 16px; }
+.present-hint { display: none; font-size: 12.5px; color: var(--ink-3); }
+body.present .present-hint { display: inline; }
+.present-exit { display: none; }
+body.present .present-exit { display: inline-flex; }
+
+@media (max-width: 960px) {
+  .map-body { grid-template-columns: 1fr; }
+  .drawer { border-left: 0; border-top: 1px solid var(--line); min-height: 0; max-height: none; }
+  body.present .map-body { grid-template-columns: 1fr; overflow: auto; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px; }
+  .kv { grid-template-columns: 1fr; gap: 2px; }
+  .kv dt { margin-top: 6px; }
+  .row-bar { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: var(--radius); font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 100; }
+.toast.show { opacity: 1; }
+.loading { padding: 60px 20px; text-align: center; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow" id="eyebrow">After the November 3, 2026 midterms</div>
+      <h1>Abortion Laws and the Post‑Midterm Map</h1>
+      <p class="lede">State abortion laws beside the seats Democrats won from Republicans, who controls each state government, and where voters can act by initiative.</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="copyLink" type="button" title="Copy a link to this view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg>
+        Copy link
+      </button>
+      <button class="btn primary present-enter" id="presentBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        Present
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="strip" id="strip" aria-live="polite"></div>
+
+  <section class="panel map-section" id="map-section" aria-label="Interactive map">
+    <div class="layer-tabs" role="tablist" aria-label="Map layers" id="layerTabs"></div>
+    <div class="map-body">
+      <div class="map-main">
+        <div class="map-head">
+          <div>
+            <h2 id="layerTitle">Abortion law by state</h2>
+            <p class="muted" id="layerDesc"></p>
+          </div>
+          <div class="controls">
+            <label for="focusSel">Focus</label>
+            <select id="focusSel" aria-label="Focus on ban states">
+              <option value="all">All states</option>
+              <option value="total">Total bans only</option>
+              <option value="early">Total and 6‑week bans</option>
+            </select>
+            <label><input type="checkbox" id="showFlips" checked> R→D flips</label>
+            <button class="btn present-exit" id="presentExit" type="button">Exit (Esc)</button>
+            <span class="present-hint">← → change layer</span>
+          </div>
+        </div>
+        <div class="legend" id="legend" aria-label="Legend"></div>
+        <div id="mapHolder" style="position:relative">
+          <svg class="map" id="map" viewBox="0 0 975 610" role="img" aria-label="Map of the United States colored by the selected layer"></svg>
+          <div class="map-tip" id="tip" role="status"></div>
+        </div>
+        <div class="map-foot">
+          <button class="btn" id="tableToggle" type="button" style="padding:4px 10px;font-size:12px">Table view</button>
+        </div>
+      </div>
+      <aside class="drawer" id="drawer" aria-live="polite"></aside>
+    </div>
+    <div class="table-wrap" id="stateTableWrap" hidden></div>
+  </section>
+
+  <section class="block-section" id="flips">
+    <div class="section-head">
+      <div>
+        <h2>Seats Democrats flipped in states with bans</h2>
+        <p>US House, Senate and governor seats that moved from Republican to Democratic control in 2026, with the winner's margin and Trump's margin in the same district or state.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="filters" id="flipFilters"></div>
+      <div class="table-wrap"><table id="flipTable"></table></div>
+      <div class="count-note" id="flipCount"></div>
+    </div>
+  </section>
+
+  <section class="block-section" id="ballot">
+    <div class="section-head">
+      <div>
+        <h2>Abortion on the ballot since Dobbs</h2>
+        <p>Every statewide abortion measure from 2022 through 2026.</p>
+      </div>
+    </div>
+    <div class="panel"><div class="years" id="years"></div></div>
+  </section>
+
+  <section class="block-section" id="sources">
+    <div class="section-head"><div><h2>Notes and sources</h2></div></div>
+    <div class="panel sources" id="sourcesBody"></div>
+  </section>
+</main>
+<footer class="wrap" id="footer"></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+  const FIPS = {AL:'01',AK:'02',AZ:'04',AR:'05',CA:'06',CO:'08',CT:'09',DE:'10',DC:'11',FL:'12',GA:'13',HI:'15',ID:'16',IL:'17',IN:'18',IA:'19',KS:'20',KY:'21',LA:'22',ME:'23',MD:'24',MA:'25',MI:'26',MN:'27',MS:'28',MO:'29',MT:'30',NE:'31',NV:'32',NH:'33',NJ:'34',NM:'35',NY:'36',NC:'37',ND:'38',OH:'39',OK:'40',OR:'41',PA:'42',RI:'44',SC:'45',SD:'46',TN:'47',TX:'48',UT:'49',VT:'50',VA:'51',WA:'53',WV:'54',WI:'55',WY:'56'};
+  const BY_FIPS = Object.fromEntries(Object.entries(FIPS).map(([a, f]) => [f, a]));
+  const SMALL = ['VT','NH','MA','RI','CT','NJ','DE','MD','DC'];
+  const TIERS = {
+    total: { label: 'Total ban', short: 'Total ban', css: 'total' },
+    early: { label: 'Ban at 6 weeks or earlier', short: '6-week ban', css: 'early' },
+    mid:   { label: 'Ban between 12 and 20 weeks', short: '12–20 wk ban', css: 'mid' },
+    legal: { label: 'Legal to viability or beyond', short: 'Legal', css: 'legal' },
+  };
+  const TIER_ORDER = ['total', 'early', 'mid', 'legal'];
+  const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const esc = (s) => String(s == null ? '' : s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmtPct = (v, d = 1) => (v == null || isNaN(v)) ? '—' : `${(+v).toFixed(d)}%`;
+  const fmtMargin = (v, d = 1) => (v == null || isNaN(v)) ? '—' : `${v > 0 ? 'R+' : v < 0 ? 'D+' : 'Even '}${Math.abs(+v).toFixed(d)}`;
+  const partyName = (p) => p === 'D' ? 'Democratic' : p === 'R' ? 'Republican' : p === 'I' ? 'Independent' : p === 'split' ? 'Split' : p === 'tied' ? 'Tied' : p === 'none' ? 'None' : esc(p);
+  const partyColor = (p) => p === 'D' ? cssVar('--dem') : p === 'R' ? cssVar('--rep') : cssVar('--neutral');
+
+  let DATA = null, TOPO = null;
+  let layer = 'law';
+  let selected = null;
+  let showFlips = true;
+  let focus = 'all';
+  let flipFilter = { chamber: 'all', tiers: new Set(['total', 'early', 'mid']), sort: 'margin', dir: 1, includeDR: false };
+  let tableView = false;
+
+  function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark' || (document.documentElement.getAttribute('data-theme') !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); }
+  function share(h) { const d = +h.D || 0, r = +h.R || 0; return (d + r) ? d / (d + r) : .5; }
+  function houseColor(s) { const sh = share(s.house_delegation || {}); if (sh >= .75) return cssVar('--dem-deep'); if (sh > .55) return cssVar('--dem-soft'); if (sh >= .45) return cssVar('--neutral-soft'); if (sh > .25) return cssVar('--rep-soft'); return cssVar('--rep-deep'); }
+  function latestOutcome(s) { const m = s.ballot_measures || []; if (!m.length) return 'none'; const last = m[m.length - 1]; const protectWon = (last.effect === 'protect' && last.result === 'passed') || (last.effect === 'restrict' && last.result === 'failed'); return protectWon ? 'protect' : 'restrict'; }
+  function chamberFlipNote(s) { const f = []; if (s.legislature?.house?.flipped) f.push('House flipped'); if (s.legislature?.senate?.flipped) f.push('Senate flipped'); return f.length ? ` · ${f.join(', ')}` : ''; }
+  function rdFlips(s) { return (s.flips || []).filter(f => f.flip === 'R→D'); }
+  function legControl(s) { const c = s.legislature?.control; return c === 'D' || c === 'R' ? c : 'split'; }
+  function govParty(s) { const p = s.governor?.party; return p === 'D' || p === 'R' ? p : 'I'; }
+  function inFocus(s) { if (focus === 'all') return true; if (focus === 'total') return s.law.tier === 'total'; return s.law.tier === 'total' || s.law.tier === 'early'; }
+  function lawTextDark(s) { const t = s.law.tier; return isDark() ? (t === 'total' || t === 'early') : (t === 'legal' || t === 'mid'); }
+
+  const LAYERS = {
+    law: {
+      title: 'Abortion law by state',
+      desc: 'Gestational limit in effect in December 2026. Hatched states have no citizen initiative process, so only the legislature can put abortion on the ballot.',
+      fill: (s) => cssVar(`--tier-${s.law.tier}`),
+      legend: () => [...TIER_ORDER.map(t => ({ label: TIERS[t].label, color: cssVar(`--tier-${t}`) })), { label: 'No citizen initiative process', hatch: true }],
+      value: (s) => TIERS[s.law.tier]?.label || '—',
+      extra: (s) => ['Initiative', s.law.citizen_initiative ? `Yes (${esc(s.law.initiative_type)})` : 'None'],
+      hatch: (s) => !s.law.citizen_initiative,
+      textDark: lawTextDark,
+    },
+    house: {
+      title: 'US House delegation',
+      desc: 'Share of each state’s US House seats held by Democrats and Republicans in the Congress seated January 2027.',
+      fill: (s) => houseColor(s),
+      legend: () => [
+        { label: 'Mostly Democratic (75%+)', color: cssVar('--dem-deep') },
+        { label: 'Leans Democratic', color: cssVar('--dem-soft') },
+        { label: 'Even split', color: cssVar('--neutral-soft') },
+        { label: 'Leans Republican', color: cssVar('--rep-soft') },
+        { label: 'Mostly Republican (75%+)', color: cssVar('--rep-deep') },
+      ],
+      value: (s) => { const h = s.house_delegation || {}; return `${h.D ?? '?'} D – ${h.R ?? '?'} R${h.uncalled ? ` (${h.uncalled} uncalled)` : ''}`; },
+      textDark: (s) => { const sh = share(s.house_delegation || {}); return isDark() ? (sh >= .75 || sh <= .25) : (sh > .25 && sh < .75); },
+    },
+    governors: {
+      title: 'Governors taking office in 2027',
+      desc: 'Hatched states changed party in 2026.',
+      fill: (s) => partyColor(s.governor?.party),
+      legend: () => [ { label: 'Democratic governor', color: cssVar('--dem') }, { label: 'Republican governor', color: cssVar('--rep') }, { label: 'Changed party in 2026', hatch: true } ],
+      value: (s) => `${esc(s.governor?.name || '—')} (${esc(s.governor?.party || '?')})${s.governor?.changed_in_2026 ? ' · flipped' : ''}`,
+      hatch: (s) => !!s.governor?.changed_in_2026,
+      textDark: () => false,
+    },
+    legislatures: {
+      title: 'Control of state legislatures',
+      desc: 'Party controlling both chambers seated in 2027. Hatched states had a chamber change hands in 2026.',
+      fill: (s) => partyColor(legControl(s)),
+      legend: () => [ { label: 'Democratic legislature', color: cssVar('--dem') }, { label: 'Republican legislature', color: cssVar('--rep') }, { label: 'Split or tied', color: cssVar('--neutral') }, { label: 'A chamber flipped in 2026', hatch: true } ],
+      value: (s) => `${partyName(legControl(s))}${chamberFlipNote(s)}`,
+      hatch: (s) => !!(s.legislature?.house?.flipped || s.legislature?.senate?.flipped),
+      textDark: () => false,
+    },
+    trifectas: {
+      title: 'Who controls state government',
+      desc: 'Solid states are trifectas. Striped states are divided: the first stripe is the governor’s party, the second the legislature (gray when the chambers are split).',
+      fill: (s) => { const t = s.legislature?.trifecta_2027; if (t === 'D' || t === 'R') return partyColor(t); return `url(#stripe-${govParty(s)}-${legControl(s)})`; },
+      legend: () => {
+        const keys = [ { label: 'Democratic trifecta', color: cssVar('--dem') }, { label: 'Republican trifecta', color: cssVar('--rep') } ];
+        const combos = new Set();
+        Object.values(DATA.states).forEach(s => { const t = s.legislature?.trifecta_2027; if (t !== 'D' && t !== 'R' && s.abbr !== 'DC') combos.add(`${govParty(s)}-${legControl(s)}`); });
+        [...combos].sort().forEach(c => { const [g, l] = c.split('-'); keys.push({ label: `${partyName(g)} governor, ${l === 'split' ? 'split' : partyName(l)} legislature`, stripe: [partyColor(g), partyColor(l)] }); });
+        return keys;
+      },
+      value: (s) => { const t = s.legislature?.trifecta_2027; const g = partyName(govParty(s)), l = legControl(s); return (t === 'D' || t === 'R') ? `${partyName(t)} trifecta` : `${g} governor · ${l === 'split' ? 'split' : partyName(l)} legislature`; },
+      extra: (s) => { const b = s.legislature?.trifecta_before, a = s.legislature?.trifecta_2027; return (b != null && b !== a) ? ['Changed in 2026', `was ${b === 'none' ? 'divided' : partyName(b) + ' trifecta'}`] : null; },
+      textDark: () => false,
+    },
+    votes: {
+      title: 'Abortion ballot measures, 2022–2026',
+      desc: 'Which side prevailed in each state’s most recent statewide abortion vote.',
+      fill: (s) => { const o = latestOutcome(s); return o === 'protect' ? cssVar('--protect') : o === 'restrict' ? cssVar('--restrict') : cssVar('--neutral-soft'); },
+      legend: () => [ { label: 'Voters protected or expanded access', color: cssVar('--protect') }, { label: 'Voters restricted access or rejected protections', color: cssVar('--restrict') }, { label: 'No statewide abortion vote since 2022', color: cssVar('--neutral-soft') } ],
+      value: (s) => { const m = s.ballot_measures || []; if (!m.length) return 'No vote since 2022'; const last = m[m.length - 1]; return `${last.year} ${esc(last.name)}: ${last.result}${last.yes_pct != null ? ` (${fmtPct(last.yes_pct)} yes)` : ''}`; },
+      textDark: (s) => latestOutcome(s) === 'none' && !isDark(),
+    },
+  };
+  const LAYER_ORDER = ['law', 'house', 'governors', 'legislatures', 'trifectas', 'votes'];
+  const TAB_LABELS = { law: 'Abortion law', house: 'US House', governors: 'Governors', legislatures: 'Legislatures', trifectas: 'State government', votes: 'Ballot votes' };
+
+  Promise.all([
+    fetch('data/dashboard.json').then(r => r.json()),
+    fetch('data/states-10m.json').then(r => r.json()),
+  ]).then(([data, topo]) => { DATA = data; TOPO = topo; init(); }).catch(err => {
+    document.getElementById('main').insertAdjacentHTML('afterbegin', `<div class="loading">The data files could not be loaded. ${esc(err.message)}</div>`);
+  });
+
+  function init() {
+    document.getElementById('eyebrow').textContent = `After the November 3, 2026 midterms · data as of ${DATA.meta.as_of_label || DATA.meta.as_of}`;
+    renderStrip();
+    buildTabs();
+    const hash = location.hash.replace('#', '');
+    if (LAYERS[hash]) layer = hash;
+    buildMap();
+    setLayer(layer, false);
+    renderDrawer(null);
+    buildFlipFilters();
+    renderFlipTable();
+    renderBallot();
+    renderSources();
+    document.getElementById('showFlips').addEventListener('change', (e) => { showFlips = e.target.checked; drawMarkers(); });
+    document.getElementById('focusSel').addEventListener('change', (e) => { focus = e.target.value; paint(); });
+    document.getElementById('tableToggle').addEventListener('click', () => { tableView = !tableView; renderStateTable(); });
+    document.getElementById('copyLink').addEventListener('click', copyLink);
+    document.getElementById('presentBtn').addEventListener('click', () => setPresent(true));
+    document.getElementById('presentExit').addEventListener('click', () => setPresent(false));
+    window.addEventListener('hashchange', () => { const h = location.hash.replace('#', ''); if (LAYERS[h] && h !== layer) setLayer(h, false); });
+    document.addEventListener('keydown', onKey);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { paint(); renderLegend(); renderDrawer(selected); });
+    new MutationObserver(() => { paint(); renderLegend(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  // ---------- stat strip ----------
+  function renderStrip() {
+    const t = DATA.meta.totals || {};
+    const states = Object.values(DATA.states);
+    const banStates = states.filter(s => s.law.tier === 'total' || s.law.tier === 'early');
+    const totalStates = states.filter(s => s.law.tier === 'total');
+    const flipsInBans = banStates.flatMap(rdFlips);
+    const byChamber = (arr) => ['House', 'Senate', 'Governor'].map(c => `${arr.filter(f => f.chamber === c).length} ${c}`).join(' · ');
+    const allRD = states.flatMap(rdFlips);
+    const measures = states.flatMap(s => (s.ballot_measures || []));
+    const protectWins = measures.filter(m => (m.effect === 'protect' && m.result === 'passed') || (m.effect === 'restrict' && m.result === 'failed')).length;
+    const strip = document.getElementById('strip');
+    strip.innerHTML = '';
+    const item = (label, value, sub, bar) => { const d = el('div', 'stat-item'); d.appendChild(el('div', 'label', label)); d.appendChild(el('div', 'value', value)); if (sub) d.appendChild(el('div', 'sub', sub)); if (bar) d.appendChild(bar); strip.appendChild(d); };
+    item('States with a total or 6‑week ban', String(banStates.length), `${totalStates.length} total · ${banStates.length - totalStates.length} six‑week`);
+    item('Seats flipped R→D in those states', String(flipsInBans.length), byChamber(flipsInBans));
+    item('Seats flipped R→D nationwide', String(allRD.length), byChamber(allRD));
+    if (t.house) item('US House', `${t.house.D ?? '?'} D – ${t.house.R ?? '?'} R`, t.house.uncalled ? `${t.house.uncalled} undecided` : '', segbarEl([{ v: t.house.D, c: 'd', t: 'Democrats' }, { v: t.house.uncalled, c: 'o', t: 'undecided' }, { v: t.house.R, c: 'r', t: 'Republicans' }], 'bar'));
+    if (t.senate) item('US Senate', `${(t.senate.D ?? 0) + (t.senate.I ?? 0)} D – ${t.senate.R ?? '?'} R`, t.senate.I ? `incl. ${t.senate.I} independents` : '', segbarEl([{ v: (t.senate.D || 0) + (t.senate.I || 0), c: 'd', t: 'Democratic caucus' }, { v: t.senate.uncalled, c: 'o', t: 'undecided' }, { v: t.senate.R, c: 'r', t: 'Republicans' }], 'bar'));
+    if (t.governors) item('Governors', `${t.governors.D ?? '?'} D – ${t.governors.R ?? '?'} R`, `${states.filter(s => s.governor?.changed_in_2026).length} flipped in 2026`, segbarEl([{ v: t.governors.D, c: 'd', t: 'Democrats' }, { v: t.governors.R, c: 'r', t: 'Republicans' }], 'bar'));
+    if (t.trifectas) item('Trifectas', `${t.trifectas.D ?? '?'} D – ${t.trifectas.R ?? '?'} R`, `${t.trifectas.none ?? '?'} divided`, segbarEl([{ v: t.trifectas.D, c: 'd', t: 'Democratic' }, { v: t.trifectas.none, c: 'n', t: 'divided' }, { v: t.trifectas.R, c: 'r', t: 'Republican' }], 'bar'));
+  }
+
+  // ---------- tabs ----------
+  function buildTabs() {
+    const tabs = document.getElementById('layerTabs');
+    tabs.innerHTML = '';
+    LAYER_ORDER.forEach(k => {
+      const b = el('button', 'tab', TAB_LABELS[k]);
+      b.setAttribute('role', 'tab'); b.id = `tab-${k}`; b.dataset.layer = k;
+      b.addEventListener('click', () => setLayer(k, true));
+      tabs.appendChild(b);
+    });
+  }
+  function setLayer(k, pushHash) {
+    layer = k;
+    document.querySelectorAll('#layerTabs .tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.layer === k)));
+    document.getElementById('layerTitle').textContent = LAYERS[k].title;
+    document.getElementById('layerDesc').textContent = LAYERS[k].desc;
+    if (pushHash) { try { history.replaceState(null, '', `#${k}`); } catch (e) {} }
+    paint();
+    renderLegend();
+    if (tableView) renderStateTable();
+  }
+
+  // ---------- map ----------
+  let path, features, centroids = {};
+  function buildMap() {
+    const svg = d3.select('#map');
+    svg.selectAll('*').remove();
+    const projection = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
+    path = d3.geoPath(projection);
+    features = topojson.feature(TOPO, TOPO.objects.states).features.filter(f => BY_FIPS[f.id]);
+    const defs = svg.append('defs');
+    [['hatch-light', 'rgba(255,255,255,.62)'], ['hatch-dark', 'rgba(0,0,0,.5)']].forEach(([id, col]) => {
+      const pat = defs.append('pattern').attr('id', id).attr('patternUnits', 'userSpaceOnUse').attr('width', 7).attr('height', 7).attr('patternTransform', 'rotate(45)');
+      pat.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 7).attr('stroke', col).attr('stroke-width', 1.6);
+    });
+    defs.append('g').attr('id', 'stripes');
+    const g = svg.append('g').attr('class', 'states');
+    g.selectAll('path').data(features).join('path')
+      .attr('class', 'state').attr('d', path).attr('data-abbr', d => BY_FIPS[d.id])
+      .attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-label', d => DATA.states[BY_FIPS[d.id]]?.name || BY_FIPS[d.id])
+      .on('mousemove', (ev, d) => showTip(ev, BY_FIPS[d.id]))
+      .on('mouseleave', hideTip)
+      .on('focus', (ev, d) => showTip(ev, BY_FIPS[d.id], true))
+      .on('blur', hideTip)
+      .on('click', (ev, d) => select(BY_FIPS[d.id]))
+      .on('keydown', (ev, d) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(BY_FIPS[d.id]); } });
+    svg.append('g').attr('class', 'hatches').selectAll('path').data(features).join('path').attr('class', 'hatch').attr('d', path).attr('data-abbr', d => BY_FIPS[d.id]).attr('pointer-events', 'none').attr('opacity', 0);
+    features.forEach(f => { centroids[BY_FIPS[f.id]] = path.centroid(f); });
+    const nudge = { FL: [14, 0], LA: [-10, 0], MI: [12, 16], ID: [0, 12], CA: [-6, 0], NY: [8, -4], VA: [10, 0] };
+    Object.entries(nudge).forEach(([a, [dx, dy]]) => { if (centroids[a]) centroids[a] = [centroids[a][0] + dx, centroids[a][1] + dy]; });
+    svg.append('g').attr('class', 'labels').selectAll('text').data(features.filter(f => !SMALL.includes(BY_FIPS[f.id]))).join('text')
+      .attr('class', 'state-label').attr('data-abbr', d => BY_FIPS[d.id]).attr('x', d => centroids[BY_FIPS[d.id]][0]).attr('y', d => centroids[BY_FIPS[d.id]][1] + (rdFlips(DATA.states[BY_FIPS[d.id]] || {}).length ? 9 : 4)).attr('text-anchor', 'middle').text(d => BY_FIPS[d.id]);
+    const sg = svg.append('g').attr('class', 'smallstates');
+    const x0 = 905, y0 = 170, size = 22, gap = 6;
+    SMALL.forEach((a, i) => {
+      const y = y0 + i * (size + gap);
+      const grp = sg.append('g').attr('class', 'smallstate').attr('data-abbr', a);
+      grp.append('rect').attr('x', x0).attr('y', y).attr('width', size).attr('height', size).attr('rx', 3).attr('class', 'state small').attr('data-abbr', a).attr('tabindex', 0).attr('role', 'button').attr('aria-label', DATA.states[a]?.name || a)
+        .on('mousemove', (ev) => showTip(ev, a)).on('mouseleave', hideTip).on('focus', (ev) => showTip(ev, a, true)).on('blur', hideTip).on('click', () => select(a))
+        .on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(a); } });
+      grp.append('rect').attr('class', 'hatch').attr('x', x0).attr('y', y).attr('width', size).attr('height', size).attr('rx', 3).attr('pointer-events', 'none').attr('opacity', 0).attr('data-abbr', a);
+      grp.append('text').attr('data-abbr', a).attr('x', x0 + size + 6).attr('y', y + size / 2 + 3.5).text(a);
+      centroids[a] = [x0 + size / 2, y + size / 2];
+    });
+    svg.append('g').attr('class', 'markers');
+  }
+  function buildStripes() {
+    const g = d3.select('#stripes');
+    g.selectAll('*').remove();
+    ['D', 'R', 'I'].forEach(gp => ['D', 'R', 'split'].forEach(lc => {
+      const pat = g.append('pattern').attr('id', `stripe-${gp}-${lc}`).attr('patternUnits', 'userSpaceOnUse').attr('width', 12).attr('height', 12).attr('patternTransform', 'rotate(45)');
+      pat.append('rect').attr('width', 12).attr('height', 12).attr('fill', partyColor(lc));
+      pat.append('rect').attr('width', 6).attr('height', 12).attr('fill', partyColor(gp));
+    }));
+  }
+  function paint() {
+    const L = LAYERS[layer];
+    if (layer === 'trifectas') buildStripes();
+    d3.selectAll('#map .state').each(function () {
+      const a = this.dataset.abbr; const s = DATA.states[a]; if (!s) return;
+      d3.select(this).attr('fill', L.fill(s)).classed('selected', a === selected).classed('dim', !inFocus(s));
+    });
+    d3.selectAll('#map .hatch').each(function () {
+      const a = this.dataset.abbr; const s = DATA.states[a]; if (!s) return;
+      const on = L.hatch && L.hatch(s);
+      d3.select(this).attr('opacity', on ? 1 : 0).attr('fill', on ? `url(#${L.textDark && L.textDark(s) ? 'hatch-dark' : 'hatch-light'})` : 'none').classed('dim', !inFocus(s));
+    });
+    d3.selectAll('#map .state-label, #map .smallstate text').each(function () {
+      const s = DATA.states[this.dataset.abbr]; if (!s) return;
+      d3.select(this).classed('dark', !!(L.textDark && L.textDark(s))).classed('dim', !inFocus(s));
+    });
+    drawMarkers();
+  }
+  function drawMarkers() {
+    const g = d3.select('#map .markers');
+    g.selectAll('*').remove();
+    if (!showFlips) return;
+    Object.values(DATA.states).forEach(s => {
+      const flips = rdFlips(s); if (!flips.length || !inFocus(s)) return;
+      const [x, y] = centroids[s.abbr] || [];
+      if (x == null) return;
+      const uncalled = flips.some(f => f.status && !/^called/.test(f.status));
+      const m = g.append('g').attr('class', `flip-marker${uncalled ? ' uncalled' : ''}`).attr('transform', `translate(${SMALL.includes(s.abbr) ? x + 48 : x},${SMALL.includes(s.abbr) ? y : y - 15})`)
+        .attr('tabindex', 0).attr('role', 'button').attr('aria-label', `${s.name}: ${flips.length} seat${flips.length === 1 ? '' : 's'} flipped to Democrats`)
+        .on('mousemove', (ev) => showTip(ev, s.abbr)).on('mouseleave', hideTip).on('click', () => select(s.abbr))
+        .on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(s.abbr); } });
+      m.append('circle').attr('r', 11);
+      m.append('text').text(flips.length);
+    });
+  }
+  function renderLegend() {
+    const L = LAYERS[layer];
+    const lg = document.getElementById('legend');
+    lg.innerHTML = '';
+    L.legend().forEach(k => {
+      const key = el('span', 'key');
+      const sw = el('span', `sw${k.hatch ? ' hatch' : ''}`);
+      if (k.color) sw.style.background = k.color;
+      if (k.stripe) sw.style.background = `repeating-linear-gradient(45deg, ${k.stripe[0]} 0 4px, ${k.stripe[1]} 4px 8px)`;
+      key.appendChild(sw); key.appendChild(document.createTextNode(k.label));
+      lg.appendChild(key);
+    });
+    const key = el('span', 'key');
+    const sw = el('span', 'sw round'); sw.style.background = cssVar('--dem');
+    key.appendChild(sw); key.appendChild(document.createTextNode('Seats flipped R→D (count)'));
+    lg.appendChild(key);
+  }
+  const tip = document.getElementById('tip');
+  function showTip(ev, abbr, fromFocus) {
+    const s = DATA.states[abbr]; if (!s) return;
+    const L = LAYERS[layer];
+    const flips = rdFlips(s);
+    tip.innerHTML = '';
+    tip.appendChild(el('strong', null, s.name));
+    const rows = [[TAB_LABELS[layer], L.value(s)]];
+    const ex = L.extra && L.extra(s); if (ex) rows.push(ex);
+    if (layer !== 'law') rows.push(['Abortion law', `${esc(s.law.cutoff)}`]);
+    rows.push(['Flipped R→D', flips.length ? flips.map(f => f.label).join(', ') : 'none']);
+    rows.forEach(([k, v]) => { const r = el('div', 'row'); r.appendChild(el('span', null, k)); r.appendChild(el('span', null, v)); tip.appendChild(r); });
+    const holder = document.getElementById('mapHolder').getBoundingClientRect();
+    let x, y;
+    if (fromFocus || !ev.clientX) { const c = centroids[abbr]; const r = document.getElementById('map').getBoundingClientRect(); x = c[0] / 975 * r.width; y = c[1] / 610 * r.height; }
+    else { x = ev.clientX - holder.left; y = ev.clientY - holder.top; }
+    tip.style.left = `${Math.max(0, Math.min(x + 14, holder.width - 270))}px`;
+    tip.style.top = `${y + 14}px`;
+    tip.style.opacity = 1;
+  }
+  function hideTip() { tip.style.opacity = 0; }
+
+  function select(abbr) {
+    selected = (selected === abbr) ? null : abbr;
+    paint();
+    renderDrawer(selected);
+    if (selected && window.innerWidth < 960) document.getElementById('drawer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ---------- state panel ----------
+  function renderDrawer(abbr) {
+    const d = document.getElementById('drawer');
+    d.innerHTML = '';
+    if (!abbr) {
+      const e = el('div', 'drawer-empty');
+      e.appendChild(el('h3', null, 'Select a state'));
+      const states = Object.values(DATA.states).filter(s => (s.law.tier === 'total' || s.law.tier === 'early') && rdFlips(s).length).sort((a, b) => rdFlips(b).length - rdFlips(a).length);
+      if (states.length) {
+        e.appendChild(el('p', null, 'Ban states where Democrats flipped seats:'));
+        const ul = el('ul');
+        states.forEach(s => { const li = el('li'); const b = el('button', 'chip', `${s.name} ${rdFlips(s).length}`); b.addEventListener('click', () => select(s.abbr)); li.appendChild(b); ul.appendChild(li); });
+        e.appendChild(ul);
+      }
+      d.appendChild(e);
+      return;
+    }
+    const s = DATA.states[abbr];
+    const head = el('div', 'drawer-head');
+    const hl = el('div');
+    hl.appendChild(el('h2', null, s.name));
+    const pills = el('div'); pills.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+    pills.appendChild(pill(`pill tier ${TIERS[s.law.tier]?.css || ''}`, TIERS[s.law.tier]?.label || s.law.tier));
+    pills.appendChild(pill('pill status', s.law.citizen_initiative ? 'Citizen initiative state' : 'No citizen initiative'));
+    hl.appendChild(pills);
+    head.appendChild(hl);
+    const close = el('button', 'close', '×'); close.setAttribute('aria-label', 'Close panel'); close.addEventListener('click', () => select(abbr));
+    head.appendChild(close);
+    d.appendChild(head);
+    const body = el('div', 'drawer-body');
+
+    const law = block('Abortion law');
+    const kv = el('dl', 'kv');
+    kvRow(kv, 'Limit', s.law.cutoff);
+    kvRow(kv, 'Exceptions', s.law.exceptions || '—');
+    if (s.law.protections) kvRow(kv, 'Protections', s.law.protections);
+    if (s.law.status_note) kvRow(kv, 'In flux', s.law.status_note);
+    law.appendChild(kv);
+    body.appendChild(law);
+
+    const bal = block('Ballot measures');
+    const kv2 = el('dl', 'kv');
+    kvRow(kv2, 'Initiative', s.law.citizen_initiative ? `Citizens can petition for ${esc(s.law.initiative_type)}` : 'None. Only the legislature can refer a measure.');
+    bal.appendChild(kv2);
+    const ms = s.ballot_measures || [];
+    if (ms.length) { const list = el('div'); list.style.marginTop = '8px'; ms.forEach(m => list.appendChild(measureRow(m))); bal.appendChild(list); }
+    else { const p = el('p', 'muted small', 'No statewide abortion vote since 2022.'); p.style.marginTop = '8px'; bal.appendChild(p); }
+    body.appendChild(bal);
+
+    const rep = block('Who holds power');
+    const gv = el('div', 'row-bar');
+    gv.appendChild(el('span', null, 'Governor'));
+    const gvp = el('div'); gvp.appendChild(pill(`pill party ${esc(s.governor?.party)}`, `${esc(s.governor?.name || '—')} · ${partyName(s.governor?.party)}`, true));
+    gv.appendChild(gvp);
+    gv.appendChild(el('span', 'counts', s.governor?.changed_in_2026 ? 'flipped 2026' : s.governor?.next_election ? `next ${s.governor.next_election}` : ''));
+    rep.appendChild(gv);
+    const leg = s.legislature || {};
+    ['senate', 'house'].forEach(ch => {
+      const c = leg[ch]; if (!c) return;
+      const row = el('div', 'row-bar');
+      row.appendChild(el('span', null, `State ${ch === 'house' ? 'House' : 'Senate'}`));
+      row.appendChild(segbarEl([{ v: c.D, c: 'd', t: 'Democrats' }, { v: c.other, c: 'n', t: 'other' }, { v: c.vacant, c: 'o', t: 'vacant' }, { v: c.R, c: 'r', t: 'Republicans' }]));
+      row.appendChild(el('span', 'counts', `${c.D ?? '?'} D – ${c.R ?? '?'} R${c.flipped ? ' · flipped' : ''}`));
+      rep.appendChild(row);
+    });
+    if (abbr === 'NE') rep.appendChild(el('p', 'muted small', 'Nebraska’s single chamber is officially nonpartisan; counts reflect members’ party registration.'));
+    const h = s.house_delegation;
+    if (h) {
+      const row = el('div', 'row-bar');
+      row.appendChild(el('span', null, 'US House'));
+      row.appendChild(segbarEl([{ v: h.D, c: 'd', t: 'Democrats' }, { v: h.uncalled, c: 'o', t: 'uncalled' }, { v: h.R, c: 'r', t: 'Republicans' }]));
+      row.appendChild(el('span', 'counts', `${h.D ?? '?'} D – ${h.R ?? '?'} R${h.uncalled ? ` · ${h.uncalled} uncalled` : ''}`));
+      rep.appendChild(row);
+    }
+    const tri = leg.trifecta_2027;
+    const tp = el('p', 'small muted'); tp.style.marginTop = '6px';
+    tp.textContent = (tri === 'D' || tri === 'R') ? `${partyName(tri)} trifecta` : 'Divided government';
+    if (leg.trifecta_before != null && leg.trifecta_before !== tri) tp.textContent += ` (was ${leg.trifecta_before === 'none' ? 'divided' : partyName(leg.trifecta_before) + ' trifecta'} before 2026)`;
+    if (leg.supermajority_note) tp.textContent += `. ${leg.supermajority_note}`;
+    if (leg.notes) tp.textContent += ` ${leg.notes}`;
+    rep.appendChild(tp);
+    body.appendChild(rep);
+
+    if (s.trump) {
+      const tr = block('Trump statewide margin');
+      const grid = el('div', 'stats');
+      ['2016', '2020', '2024'].forEach(y => { const v = s.trump[y]?.margin; grid.appendChild(stat(y, fmtMargin(v), v > 0 ? 'r' : v < 0 ? 'd' : '')); });
+      tr.appendChild(grid);
+      body.appendChild(tr);
+    }
+
+    const fl = block(`2026 seats that changed party (${(s.flips || []).length})`);
+    const flips = (s.flips || []).slice().sort((a, b) => (a.flip === 'R→D' ? 0 : 1) - (b.flip === 'R→D' ? 0 : 1) || (a.chamber === 'Governor' ? 0 : a.chamber === 'Senate' ? 1 : 2) - (b.chamber === 'Governor' ? 0 : b.chamber === 'Senate' ? 1 : 2));
+    if (!flips.length) fl.appendChild(el('p', 'muted small', 'None.'));
+    flips.forEach(f => fl.appendChild(flipCard(f, s)));
+    body.appendChild(fl);
+
+    const srcs = [...(s.law.sources || []), ...(s.sources || [])].filter((v, i, a) => v && a.indexOf(v) === i);
+    if (srcs.length) {
+      const sb = block('Sources');
+      const p = el('p', 'srcs');
+      srcs.slice(0, 8).forEach((u, i) => { const a = el('a', null, shortUrl(u)); a.href = u; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a); if (i < Math.min(srcs.length, 8) - 1) p.appendChild(document.createTextNode(' · ')); });
+      sb.appendChild(p);
+      body.appendChild(sb);
+    }
+    d.appendChild(body);
+  }
+  function shortUrl(u) { try { const x = new URL(u); return x.hostname.replace('www.', '') + (x.pathname.length > 1 ? x.pathname.replace(/\/$/, '').split('/').slice(0, 3).join('/') : ''); } catch (e) { return u; } }
+  function block(title) { const b = el('div', 'block'); b.appendChild(el('h3', null, title)); return b; }
+  function kvRow(dl, k, v) { dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); }
+  function pill(cls, text, dot) { const p = el('span', cls); if (dot) p.appendChild(el('span', 'dot')); p.appendChild(document.createTextNode(text)); return p; }
+  function stat(label, value, cls) { const s = el('div', 'stat'); s.appendChild(el('div', 'l', label)); s.appendChild(el('div', `v ${cls || ''}`, value)); return s; }
+  function segbarEl(parts, extraCls) { const b = el('div', `segbar${extraCls ? ' ' + extraCls : ''}`); const total = parts.reduce((a, p) => a + (+p.v || 0), 0) || 1; parts.forEach(p => { if (!p.v) return; const s = el('span', p.c); s.style.width = `${(p.v / total) * 100}%`; s.title = `${p.v} ${p.t}`; b.appendChild(s); }); return b; }
+  function measureRow(m) {
+    const r = el('div', 'measure');
+    r.appendChild(el('span', 'yr', String(m.year)));
+    const mid = el('div');
+    mid.appendChild(el('div', 'nm', `${esc(m.name)}${m.type ? ` · ${m.type}` : ''}`));
+    if (m.note) mid.appendChild(el('div', 'nt', m.note));
+    r.appendChild(mid);
+    r.appendChild(outcomePill(m));
+    return r;
+  }
+  function outcomePill(m) {
+    const key = `${m.result}-${m.effect}`;
+    const label = m.result === 'passed' ? (m.effect === 'protect' ? 'Protections passed' : 'Restriction passed') : (m.effect === 'protect' ? 'Protections failed' : 'Restriction failed');
+    return pill(`pill outcome ${key}`, `${label}${m.yes_pct != null ? ` · ${fmtPct(m.yes_pct)} yes` : ''}`, key !== 'passed-protect');
+  }
+  function flipCard(f, s) {
+    const c = el('div', 'flipcard');
+    const top = el('div', 'top');
+    top.appendChild(el('span', 'seat', f.label || `${s.abbr} ${f.chamber}`));
+    const right = el('span'); right.style.cssText = 'display:flex;gap:6px';
+    right.appendChild(pill(`pill flip ${f.flip === 'R→D' ? 'rd' : 'dr'}`, f.flip));
+    if (f.status && !/^called$/.test(f.status)) right.appendChild(pill(`pill status ${esc(f.status).split(' ')[0]}`, f.status));
+    top.appendChild(right);
+    c.appendChild(top);
+    const who = el('div', 'who');
+    who.appendChild(el('strong', null, `${esc(f.winner)} (${esc(f.winner_party)})`));
+    who.appendChild(document.createTextNode(` defeated ${esc(f.loser || '—')}${f.loser_party ? ` (${esc(f.loser_party)})` : ''}${f.open_seat ? ' in an open seat' : f.incumbent_name && f.incumbent_name !== f.loser ? ` (seat previously held by ${esc(f.incumbent_name)})` : ''}`));
+    c.appendChild(who);
+    const grid = el('div', 'stats');
+    grid.appendChild(stat('Margin', f.margin_pct != null ? `${f.flip === 'R→D' ? 'D' : 'R'}+${(+f.margin_pct).toFixed(1)}` : '—', f.flip === 'R→D' ? 'd' : 'r'));
+    if (f.winner_pct != null) grid.appendChild(stat('Vote share', `${fmtPct(f.winner_pct)} – ${fmtPct(f.loser_pct)}`));
+    if (f.chamber === 'House') grid.appendChild(stat('Trump 2024 (district)', fmtMargin(f.trump_2024_margin), f.trump_2024_margin > 0 ? 'r' : 'd'));
+    else if (s.trump) ['2016', '2020', '2024'].forEach(y => { const v = s.trump[y]?.margin; grid.appendChild(stat(`Trump ${y}`, fmtMargin(v), v > 0 ? 'r' : v < 0 ? 'd' : '')); });
+    c.appendChild(grid);
+    const notes = [f.district_lines_note, f.notes].filter(Boolean).join(' ');
+    if (notes) c.appendChild(el('div', 'note', notes));
+    return c;
+  }
+
+  // ---------- state table ----------
+  function renderStateTable() {
+    const wrap = document.getElementById('stateTableWrap');
+    const btn = document.getElementById('tableToggle');
+    wrap.hidden = !tableView;
+    btn.textContent = tableView ? 'Hide table' : 'Table view';
+    if (!tableView) return;
+    wrap.innerHTML = '';
+    const t = el('table', 'statetable');
+    const thead = el('thead'); const trh = el('tr');
+    ['State', 'Abortion law', 'Governor', 'Legislature', 'State government', 'US House', 'Flipped R→D', 'Citizen initiative', 'Abortion votes'].forEach(h => trh.appendChild(el('th', null, h)));
+    thead.appendChild(trh); t.appendChild(thead);
+    const tb = el('tbody');
+    Object.values(DATA.states).filter(inFocus).sort((a, b) => TIER_ORDER.indexOf(a.law.tier) - TIER_ORDER.indexOf(b.law.tier) || a.name.localeCompare(b.name)).forEach(s => {
+      const tr = el('tr', 'rowlink'); tr.tabIndex = 0;
+      tr.addEventListener('click', () => { select(s.abbr); document.getElementById('drawer').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+      tr.appendChild(el('td', null, s.name));
+      const tc = el('td', 'tiercell'); tc.appendChild(pill(`pill tier ${TIERS[s.law.tier]?.css}`, TIERS[s.law.tier]?.short || s.law.tier)); tc.appendChild(document.createTextNode(` ${s.law.cutoff}`)); tr.appendChild(tc);
+      tr.appendChild(el('td', null, `${esc(s.governor?.name || '—')} (${esc(s.governor?.party || '?')})`));
+      tr.appendChild(el('td', null, `${partyName(legControl(s))}${chamberFlipNote(s)}`));
+      tr.appendChild(el('td', null, LAYERS.trifectas.value(s)));
+      tr.appendChild(el('td', 'num', LAYERS.house.value(s)));
+      tr.appendChild(el('td', null, rdFlips(s).map(f => f.label).join(', ') || '—'));
+      tr.appendChild(el('td', null, s.law.citizen_initiative ? esc(s.law.initiative_type) : 'No'));
+      tr.appendChild(el('td', null, (s.ballot_measures || []).map(m => `${m.year} ${m.name}: ${m.result}`).join('; ') || '—'));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+  }
+
+  // ---------- flips section ----------
+  function allFlips() {
+    return Object.values(DATA.states).flatMap(s => (s.flips || []).map(f => ({ ...f, state: s.name, abbr: s.abbr, tier: s.law.tier, trump: s.trump })));
+  }
+  function buildFlipFilters() {
+    const box = document.getElementById('flipFilters');
+    box.innerHTML = '';
+    const g1 = el('div', 'group'); g1.appendChild(el('span', 'lbl', 'Chamber'));
+    [['all', 'All'], ['House', 'US House'], ['Senate', 'US Senate'], ['Governor', 'Governor']].forEach(([k, l]) => {
+      const c = el('button', 'chip', l); c.type = 'button'; c.setAttribute('aria-pressed', String(flipFilter.chamber === k));
+      c.addEventListener('click', () => { flipFilter.chamber = k; buildFlipFilters(); renderFlipTable(); });
+      g1.appendChild(c);
+    });
+    box.appendChild(g1);
+    const g2 = el('div', 'group'); g2.appendChild(el('span', 'lbl', 'State law'));
+    TIER_ORDER.forEach(t => {
+      const c = el('button', 'chip'); c.type = 'button'; c.setAttribute('aria-pressed', String(flipFilter.tiers.has(t)));
+      const sw = el('span', 'sw'); sw.style.background = cssVar(`--tier-${t}`); c.appendChild(sw); c.appendChild(document.createTextNode(TIERS[t].short));
+      c.addEventListener('click', () => { if (flipFilter.tiers.has(t)) flipFilter.tiers.delete(t); else flipFilter.tiers.add(t); buildFlipFilters(); renderFlipTable(); });
+      g2.appendChild(c);
+    });
+    box.appendChild(g2);
+    const g3 = el('div', 'group');
+    const c = el('button', 'chip', 'Include D→R flips'); c.type = 'button'; c.setAttribute('aria-pressed', String(flipFilter.includeDR));
+    c.addEventListener('click', () => { flipFilter.includeDR = !flipFilter.includeDR; buildFlipFilters(); renderFlipTable(); });
+    g3.appendChild(c); box.appendChild(g3);
+  }
+  function renderFlipTable() {
+    const table = document.getElementById('flipTable');
+    table.innerHTML = '';
+    let rows = allFlips().filter(f => (flipFilter.includeDR || f.flip === 'R→D') && flipFilter.tiers.has(f.tier) && (flipFilter.chamber === 'all' || f.chamber === flipFilter.chamber));
+    const key = flipFilter.sort;
+    const val = (f) => key === 'margin' ? (f.margin_pct ?? -999) : key === 'trump' ? (f.chamber === 'House' ? f.trump_2024_margin : f.trump?.['2024']?.margin) ?? -999 : key === 'seat' ? `${f.abbr}${f.chamber}${String(f.district || 0).padStart(2, '0')}` : key === 'state' ? f.state : key === 'winner' ? f.winner : f.chamber;
+    rows.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * flipFilter.dir; });
+    const thead = el('thead'); const trh = el('tr');
+    [['seat', 'Seat'], ['state', 'State law'], ['winner', 'Winner'], ['', 'Defeated'], ['margin', 'Margin', 'num'], ['trump', 'Trump margin', 'num'], ['', 'Status']].forEach(([k, l, cls]) => {
+      const th = el('th', cls);
+      if (k) {
+        const b = el('button', null, l); const ar = el('span', 'arrow', flipFilter.sort === k ? (flipFilter.dir === 1 ? '↑' : '↓') : '↕'); b.appendChild(ar);
+        b.addEventListener('click', () => { if (flipFilter.sort === k) flipFilter.dir *= -1; else { flipFilter.sort = k; flipFilter.dir = 1; } renderFlipTable(); });
+        th.appendChild(b); if (flipFilter.sort === k) th.setAttribute('aria-sort', flipFilter.dir === 1 ? 'ascending' : 'descending');
+      } else th.textContent = l;
+      trh.appendChild(th);
+    });
+    thead.appendChild(trh); table.appendChild(thead);
+    const tb = el('tbody');
+    const maxMargin = Math.max(5, ...rows.map(f => +f.margin_pct || 0));
+    rows.forEach(f => {
+      const tr = el('tr', 'rowlink'); tr.tabIndex = 0;
+      const go = () => { select(f.abbr); document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      tr.addEventListener('click', go); tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') go(); });
+      const seat = el('td'); seat.appendChild(el('strong', null, f.label || `${f.abbr} ${f.chamber}`)); seat.appendChild(el('span', 'sub', f.chamber === 'House' ? 'US House' : f.chamber === 'Senate' ? 'US Senate' : 'Governor')); tr.appendChild(seat);
+      const st = el('td'); st.appendChild(el('span', null, f.state)); const sub = el('span', 'sub'); sub.appendChild(pill(`pill tier ${TIERS[f.tier]?.css}`, TIERS[f.tier]?.short || f.tier)); st.appendChild(sub); tr.appendChild(st);
+      const w = el('td'); w.appendChild(el('strong', null, `${esc(f.winner)} (${esc(f.winner_party)})`)); if (f.winner_pct != null) w.appendChild(el('span', 'sub', fmtPct(f.winner_pct))); tr.appendChild(w);
+      const l = el('td'); l.appendChild(el('span', null, `${esc(f.loser || '—')}${f.loser_party ? ` (${esc(f.loser_party)})` : ''}`)); l.appendChild(el('span', 'sub', f.open_seat ? `Open seat${f.incumbent_name ? `, was ${esc(f.incumbent_name)}` : ''}` : 'Incumbent')); if (f.loser_pct != null) l.appendChild(el('span', 'sub', fmtPct(f.loser_pct))); tr.appendChild(l);
+      const m = el('td', 'num'); const bar = el('span', 'margin-bar'); bar.style.width = `${Math.max(4, (+f.margin_pct || 0) / maxMargin * 60)}px`; if (f.flip !== 'R→D') bar.style.background = cssVar('--rep'); m.appendChild(bar); m.appendChild(el('strong', 'num', f.margin_pct != null ? `${f.flip === 'R→D' ? 'D' : 'R'}+${(+f.margin_pct).toFixed(1)}` : '—')); tr.appendChild(m);
+      const tcell = el('td', 'num trump-cell');
+      if (f.chamber === 'House') { tcell.appendChild(el('strong', 'num', fmtMargin(f.trump_2024_margin))); tcell.appendChild(el('span', 'sub', '2024, district')); }
+      else if (f.trump) { ['2016', '2020', '2024'].forEach(y => { const v = f.trump[y]?.margin; const d = el('div'); d.appendChild(el('span', 'yr', y)); d.appendChild(el('strong', 'num', fmtMargin(v))); tcell.appendChild(d); }); }
+      tr.appendChild(tcell);
+      const sc = el('td'); sc.appendChild(pill(`pill status ${esc(f.status || 'called').split(' ')[0]}`, f.status || 'called')); tr.appendChild(sc);
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    const note = document.getElementById('flipCount');
+    if (!rows.length) { table.innerHTML = ''; table.appendChild(el('caption', 'empty', 'No flips match these filters.')); note.textContent = ''; }
+    else note.textContent = `${rows.length} seat${rows.length === 1 ? '' : 's'}. Positive Trump margins mean Trump carried the district or state.`;
+  }
+
+  // ---------- ballot record ----------
+  function renderBallot() {
+    const years = document.getElementById('years');
+    years.innerHTML = '';
+    const measures = Object.values(DATA.states).flatMap(s => (s.ballot_measures || []).map(m => ({ ...m, state: s.name, abbr: s.abbr })));
+    const byYear = d3.group(measures, m => m.year);
+    [...byYear.keys()].sort().forEach(y => {
+      const col = el('div', 'year-col');
+      col.appendChild(el('h3', null, String(y)));
+      const ms = byYear.get(y).sort((a, b) => a.state.localeCompare(b.state));
+      const wins = ms.filter(m => (m.effect === 'protect' && m.result === 'passed') || (m.effect === 'restrict' && m.result === 'failed')).length;
+      col.appendChild(el('div', 'sub', `${ms.length} measure${ms.length === 1 ? '' : 's'} · access side won ${wins}`));
+      ms.forEach(m => {
+        const c = el('div', 'mcard'); c.tabIndex = 0;
+        const go = () => { select(m.abbr); document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+        c.addEventListener('click', go); c.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') go(); });
+        c.appendChild(el('div', 'st', m.state));
+        c.appendChild(el('div', 'nm', `${esc(m.name)}${m.type ? ` · ${m.type}` : ''}`));
+        const meta = el('div', 'meta'); meta.appendChild(outcomePill(m)); c.appendChild(meta);
+        if (m.note) c.appendChild(el('div', 'nt small muted', m.note));
+        col.appendChild(c);
+      });
+      years.appendChild(col);
+    });
+  }
+
+  // ---------- sources ----------
+  function renderSources() {
+    const b = document.getElementById('sourcesBody');
+    b.innerHTML = '';
+    const grid = el('div', 'method');
+    const m = DATA.meta;
+    const col1 = el('div');
+    col1.appendChild(el('h3', null, 'Notes'));
+    const ul1 = el('ul');
+    if (m.uncalled_note) ul1.appendChild(el('li', null, m.uncalled_note));
+    (m.method_notes || []).forEach(n => ul1.appendChild(el('li', null, n)));
+    col1.appendChild(ul1);
+    grid.appendChild(col1);
+    const col2 = el('div');
+    col2.appendChild(el('h3', null, 'Sources'));
+    const ul2 = el('ul');
+    (m.sources || []).forEach(src => { const li = el('li'); const a = el('a', null, src.name || shortUrl(src.url || src)); a.href = src.url || src; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a); if (src.used_for) li.appendChild(document.createTextNode(` — ${src.used_for}`)); ul2.appendChild(li); });
+    col2.appendChild(ul2);
+    grid.appendChild(col2);
+    b.appendChild(grid);
+    document.getElementById('footer').textContent = `Compiled ${m.as_of_label || m.as_of} from the public sources above. Results are unofficial until certified; laws change through courts and legislatures.`;
+  }
+
+  // ---------- present / link / keys ----------
+  function setPresent(on) {
+    document.body.classList.toggle('present', on);
+    if (on) { try { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    else { try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {} }
+    window.dispatchEvent(new Event('resize'));
+  }
+  function onKey(ev) {
+    if (ev.target && /^(SELECT|INPUT|TEXTAREA)$/.test(ev.target.tagName)) return;
+    if (ev.key === 'Escape') { if (document.body.classList.contains('present')) setPresent(false); else if (selected) select(selected); return; }
+    if (!document.body.classList.contains('present')) return;
+    const i = LAYER_ORDER.indexOf(layer);
+    if (ev.key === 'ArrowRight' || ev.key === 'PageDown' || ev.key === ' ') { ev.preventDefault(); setLayer(LAYER_ORDER[(i + 1) % LAYER_ORDER.length], true); }
+    if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); setLayer(LAYER_ORDER[(i - 1 + LAYER_ORDER.length) % LAYER_ORDER.length], true); }
+  }
+  function copyLink() {
+    const url = location.href.split('#')[0] + `#${layer}`;
+    const done = () => toast('Link copied');
+    try { navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url)); } catch (e) { fallbackCopy(url); }
+  }
+  function fallbackCopy(text) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = 0; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Link copied'); } catch (e) { toast(text); } document.body.removeChild(ta); }
+  let toastT; function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+})();
+</script>
+</body>
+</html>
