@@ -353,11 +353,12 @@ body.present .present-exit { display: inline-flex; }
             <p class="muted" id="layerDesc"></p>
           </div>
           <div class="controls">
-            <label for="focusSel">Show only</label>
-            <select id="focusSel" aria-label="Show only ban states">
+            <label for="focusSel">Show</label>
+            <select id="focusSel" aria-label="Show states by abortion ban tier">
               <option value="all">All states</option>
               <option value="total">Total bans</option>
-              <option value="early">Total and six‑week bans</option>
+              <option value="early">Total and bans up to 12 weeks</option>
+              <option value="mid">Total and bans up to 22 weeks</option>
             </select>
             <label><input type="checkbox" id="showFlips" checked> R→D flips</label>
             <button class="btn present-exit" id="presentExit" type="button">Exit (Esc)</button>
@@ -450,7 +451,8 @@ body.present .present-exit { display: inline-flex; }
   function cutoffWeeks(s) { const m = /(\d+)\s*week/i.exec(s.law.cutoff || ''); return m ? +m[1] : null; }
   function banLevel(s) { if (s.law.tier === 'total') return 'total'; const w = cutoffWeeks(s); return (w != null && w <= 6) ? 'six' : null; }
   function isBanState(s) { return !!banLevel(s); }
-  function inFocus(s) { if (focus === 'all') return true; if (focus === 'total') return s.law.tier === 'total'; return isBanState(s); }
+  const FOCUS_TIERS = { all: null, total: ['total'], early: ['total', 'early'], mid: ['total', 'early', 'mid'] };
+  function inFocus(s) { const t = FOCUS_TIERS[focus]; return !t || t.includes(s.law.tier); }
   function senateSeats(s) { const d = s.senate_delegation || {}; return { dem: (d.D || 0) + (d.I || 0), rep: d.R || 0, ind: d.I || 0, flipped: (d.flipped_2026 || []).length }; }
   function lawTextDark(s) { const t = s.law.tier; return isDark() ? (t === 'total' || t === 'early') : (t === 'legal' || t === 'mid'); }
 
