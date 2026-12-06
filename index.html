@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abortion Laws and the Post-Midterm Map</title>
-<meta name="description" content="State abortion laws after the November 2026 midterms, with the seats Democrats won from Republicans, who controls each state government, and where voters can act by initiative.">
+<meta name="description" content="State-level abortion bans and the new electoral map after the 2026 midterm elections.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -91,14 +91,18 @@ p { margin: 0; }
 
 /* header */
 .site-header { padding: 34px 0 0; }
-.site-header .wrap { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: flex-end; justify-content: space-between; }
+.site-header .wrap { display: flex; flex-wrap: nowrap; gap: 18px 24px; align-items: flex-start; justify-content: space-between; }
+.site-header .wrap > div:first-child { flex: 1 1 auto; min-width: 0; }
 .eyebrow { font-family: var(--font-display); font-style: italic; font-size: 17px; color: var(--ink-2); margin-bottom: 8px; }
 .lede { max-width: 64ch; margin-top: 12px; color: var(--ink-2); font-size: 16px; }
-.toolbar { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 4px; }
+.toolbar { display: flex; gap: 6px; flex: none; padding-top: 4px; }
 .btn { border: 1px solid var(--line-2); background: var(--surface); border-radius: var(--radius); padding: 8px 14px; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
 .btn:hover { border-color: var(--accent); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn svg { width: 15px; height: 15px; }
+.btn.icon { padding: 9px; border-radius: 50%; color: var(--ink-2); }
+.btn.icon svg { width: 18px; height: 18px; }
+.btn.icon:hover { color: var(--ink); background: var(--surface-2); }
 
 /* stat strip */
 .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); margin: 26px 0 22px; }
@@ -108,6 +112,12 @@ p { margin: 0; }
 .stat-item .value { font-weight: 700; font-size: 21px; line-height: 1.1; margin-top: 6px; white-space: nowrap; letter-spacing: -0.02em; }
 .stat-item .sub { font-size: 12px; color: var(--ink-2); margin-top: 4px; line-height: 1.35; }
 .stat-item .bar { margin-top: 8px; }
+.pair { display: flex; gap: 10px 16px; margin-top: 6px; align-items: flex-end; flex-wrap: wrap; }
+.pair .pn { font-weight: 700; font-size: 26px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.pair .pl { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-top: 4px; white-space: nowrap; }
+.pair .D .pl { color: var(--dem-deep); }
+.pair .R .pl { color: var(--rep-deep); }
+.pair .N .pl { color: var(--ink-3); }
 .segbar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; gap: 2px; }
 .segbar span { display: block; height: 100%; }
 .segbar .d { background: var(--dem); }
@@ -127,12 +137,12 @@ p { margin: 0; }
 .map-main { padding: 18px 18px 10px; min-width: 0; position: relative; }
 .map-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; margin-bottom: 6px; }
 .map-head h2 { font-size: 26px; }
-.map-head .muted { max-width: 60ch; font-size: 13px; margin-top: 2px; }
+.map-head .muted { max-width: 60ch; font-size: 13px; margin-top: 2px; min-height: 40px; }
 .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
 .controls label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
 .controls input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
 .controls select { border: 1px solid var(--line-2); background: var(--surface); border-radius: var(--radius); padding: 5px 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 2px; font-size: 12.5px; color: var(--ink-2); align-items: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 2px; font-size: 12.5px; color: var(--ink-2); align-items: center; min-height: 46px; align-content: flex-start; }
 .legend .key { display: inline-flex; align-items: center; gap: 6px; }
 .legend .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
 .legend .sw.round { border-radius: 50%; width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--ink-3); }
@@ -142,6 +152,11 @@ svg.map { width: 100%; height: auto; display: block; }
 .state:hover { stroke: var(--ink); stroke-width: 1.5; }
 .state.selected { stroke: var(--ink); stroke-width: 2.2; }
 .state.dim { opacity: .22; }
+.district { stroke: var(--surface); stroke-width: .6; cursor: pointer; }
+.district:hover { stroke: var(--ink); stroke-width: 1.2; }
+.district.dim, .district-hatch.dim { opacity: .22; }
+.state-border { fill: none; stroke: var(--ink); stroke-width: 1; pointer-events: none; opacity: .55; }
+.state-border.dim { opacity: .15; }
 .hatch.dim { opacity: 0 !important; }
 .state-label { font-family: var(--font-body); font-size: 10.5px; font-weight: 700; fill: #fff; pointer-events: none; paint-order: stroke; stroke: rgba(0,0,0,.35); stroke-width: 2px; stroke-linejoin: round; }
 .state-label.dark { fill: #1e1a1c; stroke: rgba(255,255,255,.55); }
@@ -241,7 +256,9 @@ td.num, th.num { text-align: right; }
 td .sub { display: block; font-size: 12px; color: var(--ink-2); }
 tr.rowlink { cursor: pointer; }
 tr.rowlink:hover td { background: var(--surface-2); }
-.margin-bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--dem); vertical-align: middle; margin-right: 6px; }
+.mcell { display: inline-grid; grid-template-columns: 64px 58px; gap: 8px; align-items: center; }
+.mcell .num { text-align: right; }
+.margin-bar { display: block; height: 8px; border-radius: 4px; background: var(--dem); }
 .trump-cell { white-space: nowrap; }
 .trump-cell .yr { display: inline-block; width: 34px; font-size: 11.5px; color: var(--ink-3); text-align: left; }
 .trump-cell div { line-height: 1.5; }
@@ -275,8 +292,8 @@ body.present .map-section { position: fixed; inset: 0; margin: 0; border-radius:
 body.present .map-body { flex: 1; grid-template-columns: minmax(0, 1fr) 400px; min-height: 0; align-items: stretch; }
 body.present .map-main { display: flex; flex-direction: column; padding: 20px 36px 16px; }
 body.present .map-head h2 { font-size: 40px; }
-body.present .map-head .muted { font-size: 17px; max-width: 80ch; }
-body.present .legend { font-size: 15px; gap: 8px 22px; }
+body.present .map-head .muted { font-size: 17px; max-width: 80ch; min-height: 52px; }
+body.present .legend { font-size: 15px; gap: 8px 22px; min-height: 36px; }
 body.present .legend .sw { width: 18px; height: 18px; }
 body.present svg.map { flex: 1; min-height: 0; max-height: calc(100vh - 180px); }
 body.present .drawer { min-height: 0; max-height: none; }
@@ -286,6 +303,7 @@ body.present .present-hint { display: inline; }
 .present-exit { display: none; }
 body.present .present-exit { display: inline-flex; }
 
+@media (max-width: 1100px) { .legend { min-height: 68px; } }
 @media (max-width: 960px) {
   .map-body { grid-template-columns: 1fr; }
   .drawer { border-left: 0; border-top: 1px solid var(--line); min-height: 0; max-height: none; }
@@ -309,16 +327,14 @@ body.present .present-exit { display: inline-flex; }
     <div>
       <div class="eyebrow" id="eyebrow">After the November 3, 2026 midterms</div>
       <h1>Abortion Laws and the Post‑Midterm Map</h1>
-      <p class="lede">State abortion laws beside the seats Democrats won from Republicans, who controls each state government, and where voters can act by initiative.</p>
+      <p class="lede">State-level abortion bans and the new electoral map after the 2026 midterm elections.</p>
     </div>
     <div class="toolbar">
-      <button class="btn" id="copyLink" type="button" title="Copy a link to this view">
+      <button class="btn icon" id="copyLink" type="button" title="Copy link to this view" aria-label="Copy link to this view">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg>
-        Copy link
       </button>
-      <button class="btn primary present-enter" id="presentBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
-        Present
+      <button class="btn icon present-enter" id="presentBtn" type="button" title="Present (full screen)" aria-label="Present in full screen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
       </button>
     </div>
   </div>
@@ -337,11 +353,11 @@ body.present .present-exit { display: inline-flex; }
             <p class="muted" id="layerDesc"></p>
           </div>
           <div class="controls">
-            <label for="focusSel">Focus</label>
-            <select id="focusSel" aria-label="Focus on ban states">
+            <label for="focusSel">Show only</label>
+            <select id="focusSel" aria-label="Show only ban states">
               <option value="all">All states</option>
-              <option value="total">Total bans only</option>
-              <option value="early">Total and 6‑week bans</option>
+              <option value="total">Total bans</option>
+              <option value="early">Total and six‑week bans</option>
             </select>
             <label><input type="checkbox" id="showFlips" checked> R→D flips</label>
             <button class="btn present-exit" id="presentExit" type="button">Exit (Esc)</button>
@@ -402,8 +418,8 @@ body.present .present-exit { display: inline-flex; }
   const SMALL = ['VT','NH','MA','RI','CT','NJ','DE','MD','DC'];
   const TIERS = {
     total: { label: 'Total ban', short: 'Total ban', css: 'total' },
-    early: { label: 'Ban at 6 weeks or earlier', short: '6-week ban', css: 'early' },
-    mid:   { label: 'Ban between 12 and 20 weeks', short: '12–20 wk ban', css: 'mid' },
+    early: { label: 'Ban at 6 to 12 weeks', short: '6–12 wk ban', css: 'early' },
+    mid:   { label: 'Ban at 13 to 22 weeks', short: '13–22 wk ban', css: 'mid' },
     legal: { label: 'Legal to viability or beyond', short: 'Legal', css: 'legal' },
   };
   const TIER_ORDER = ['total', 'early', 'mid', 'legal'];
@@ -415,7 +431,7 @@ body.present .present-exit { display: inline-flex; }
   const partyName = (p) => p === 'D' ? 'Democratic' : p === 'R' ? 'Republican' : p === 'I' ? 'Independent' : p === 'split' ? 'Split' : p === 'tied' ? 'Tied' : p === 'none' ? 'None' : esc(p);
   const partyColor = (p) => p === 'D' ? cssVar('--dem') : p === 'R' ? cssVar('--rep') : cssVar('--neutral');
 
-  let DATA = null, TOPO = null;
+  let DATA = null, TOPO = null, DISTRICTS = null;
   let layer = 'law';
   let selected = null;
   let showFlips = true;
@@ -431,7 +447,11 @@ body.present .present-exit { display: inline-flex; }
   function rdFlips(s) { return (s.flips || []).filter(f => f.flip === 'R→D'); }
   function legControl(s) { const c = s.legislature?.control; return c === 'D' || c === 'R' ? c : 'split'; }
   function govParty(s) { const p = s.governor?.party; return p === 'D' || p === 'R' ? p : 'I'; }
-  function inFocus(s) { if (focus === 'all') return true; if (focus === 'total') return s.law.tier === 'total'; return s.law.tier === 'total' || s.law.tier === 'early'; }
+  function cutoffWeeks(s) { const m = /(\d+)\s*week/i.exec(s.law.cutoff || ''); return m ? +m[1] : null; }
+  function banLevel(s) { if (s.law.tier === 'total') return 'total'; const w = cutoffWeeks(s); return (w != null && w <= 6) ? 'six' : null; }
+  function isBanState(s) { return !!banLevel(s); }
+  function inFocus(s) { if (focus === 'all') return true; if (focus === 'total') return s.law.tier === 'total'; return isBanState(s); }
+  function senateSeats(s) { const d = s.senate_delegation || {}; return { dem: (d.D || 0) + (d.I || 0), rep: d.R || 0, ind: d.I || 0, flipped: (d.flipped_2026 || []).length }; }
   function lawTextDark(s) { const t = s.law.tier; return isDark() ? (t === 'total' || t === 'early') : (t === 'legal' || t === 'mid'); }
 
   const LAYERS = {
@@ -446,10 +466,16 @@ body.present .present-exit { display: inline-flex; }
       textDark: lawTextDark,
     },
     house: {
-      title: 'US House delegation',
-      desc: 'Share of each state’s US House seats held by Democrats and Republicans in the Congress seated January 2027.',
-      fill: (s) => houseColor(s),
-      legend: () => [
+      title: 'US House by district',
+      desc: 'Party holding each of the 435 districts in the Congress seated January 2027, on the lines used in 2026. Hatched districts changed party.',
+      districts: true,
+      fill: (s) => DISTRICTS ? cssVar('--surface-2') : houseColor(s),
+      legend: () => DISTRICTS ? [
+        { label: 'Democratic seat', color: cssVar('--dem') },
+        { label: 'Republican seat', color: cssVar('--rep') },
+        { label: 'Undecided (runoff)', color: cssVar('--neutral-soft') },
+        { label: 'Changed party in 2026', hatch: true },
+      ] : [
         { label: 'Mostly Democratic (75%+)', color: cssVar('--dem-deep') },
         { label: 'Leans Democratic', color: cssVar('--dem-soft') },
         { label: 'Even split', color: cssVar('--neutral-soft') },
@@ -457,7 +483,16 @@ body.present .present-exit { display: inline-flex; }
         { label: 'Mostly Republican (75%+)', color: cssVar('--rep-deep') },
       ],
       value: (s) => { const h = s.house_delegation || {}; return `${h.D ?? '?'} D – ${h.R ?? '?'} R${h.uncalled ? ` (${h.uncalled} uncalled)` : ''}`; },
-      textDark: (s) => { const sh = share(s.house_delegation || {}); return isDark() ? (sh >= .75 || sh <= .25) : (sh > .25 && sh < .75); },
+      textDark: (s) => { if (DISTRICTS) return !isDark(); const sh = share(s.house_delegation || {}); return isDark() ? (sh >= .75 || sh <= .25) : (sh > .25 && sh < .75); },
+    },
+    senate: {
+      title: 'US Senate delegation',
+      desc: 'Each state’s two senators in the Congress seated January 2027. Independents count with their caucus; hatching marks a seat flipped in 2026.',
+      fill: (s) => { const d = senateSeats(s); if (d.dem === 2) return cssVar('--dem'); if (d.rep === 2) return cssVar('--rep'); return 'url(#stripe-divided)'; },
+      legend: () => [ { label: 'Two Democratic senators', color: cssVar('--dem') }, { label: 'One from each party', stripe: [cssVar('--dem'), cssVar('--rep')] }, { label: 'Two Republican senators', color: cssVar('--rep') }, { label: 'Seat flipped in 2026', hatch: true } ],
+      value: (s) => { const d = senateSeats(s); if (!s.senate_delegation) return '—'; const base = d.dem === 2 ? '2 D' : d.rep === 2 ? '2 R' : '1 D – 1 R'; return `${base}${d.ind ? ` (incl. ${d.ind} independent)` : ''}${d.flipped ? ' · flipped R→D in 2026' : ''}`; },
+      hatch: (s) => senateSeats(s).flipped > 0,
+      textDark: () => false,
     },
     governors: {
       title: 'Governors taking office in 2027',
@@ -479,15 +514,9 @@ body.present .present-exit { display: inline-flex; }
     },
     trifectas: {
       title: 'Who controls state government',
-      desc: 'Solid states are trifectas. Striped states are divided: the first stripe is the governor’s party, the second the legislature (gray when the chambers are split).',
-      fill: (s) => { const t = s.legislature?.trifecta_2027; if (t === 'D' || t === 'R') return partyColor(t); return `url(#stripe-${govParty(s)}-${legControl(s)})`; },
-      legend: () => {
-        const keys = [ { label: 'Democratic trifecta', color: cssVar('--dem') }, { label: 'Republican trifecta', color: cssVar('--rep') } ];
-        const combos = new Set();
-        Object.values(DATA.states).forEach(s => { const t = s.legislature?.trifecta_2027; if (t !== 'D' && t !== 'R' && s.abbr !== 'DC') combos.add(`${govParty(s)}-${legControl(s)}`); });
-        [...combos].sort().forEach(c => { const [g, l] = c.split('-'); keys.push({ label: `${partyName(g)} governor, ${l === 'split' ? 'split' : partyName(l)} legislature`, stripe: [partyColor(g), partyColor(l)] }); });
-        return keys;
-      },
+      desc: 'Solid states are trifectas, where one party holds the governor’s office and both legislative chambers. Striped states are divided.',
+      fill: (s) => { const t = s.legislature?.trifecta_2027; if (t === 'D' || t === 'R') return partyColor(t); return legControl(s) === 'split' ? 'url(#stripe-split)' : 'url(#stripe-divided)'; },
+      legend: () => [ { label: 'Democratic trifecta', color: cssVar('--dem') }, { label: 'Republican trifecta', color: cssVar('--rep') }, { label: 'Divided: governor and legislature differ', stripe: [cssVar('--dem'), cssVar('--rep')] }, { label: 'Split legislature', stripe: [cssVar('--neutral'), cssVar('--neutral-soft')] } ],
       value: (s) => { const t = s.legislature?.trifecta_2027; const g = partyName(govParty(s)), l = legControl(s); return (t === 'D' || t === 'R') ? `${partyName(t)} trifecta` : `${g} governor · ${l === 'split' ? 'split' : partyName(l)} legislature`; },
       extra: (s) => { const b = s.legislature?.trifecta_before, a = s.legislature?.trifecta_2027; return (b != null && b !== a) ? ['Changed in 2026', `was ${b === 'none' ? 'divided' : partyName(b) + ' trifecta'}`] : null; },
       textDark: () => false,
@@ -501,13 +530,14 @@ body.present .present-exit { display: inline-flex; }
       textDark: (s) => latestOutcome(s) === 'none' && !isDark(),
     },
   };
-  const LAYER_ORDER = ['law', 'house', 'governors', 'legislatures', 'trifectas', 'votes'];
-  const TAB_LABELS = { law: 'Abortion law', house: 'US House', governors: 'Governors', legislatures: 'Legislatures', trifectas: 'State government', votes: 'Ballot votes' };
+  const LAYER_ORDER = ['law', 'house', 'senate', 'governors', 'legislatures', 'trifectas', 'votes'];
+  const TAB_LABELS = { law: 'Abortion law', house: 'US House', senate: 'US Senate', governors: 'Governors', legislatures: 'Legislatures', trifectas: 'State government', votes: 'Ballot votes' };
 
   Promise.all([
     fetch('data/dashboard.json').then(r => r.json()),
     fetch('data/states-10m.json').then(r => r.json()),
-  ]).then(([data, topo]) => { DATA = data; TOPO = topo; init(); }).catch(err => {
+    fetch('data/districts.json').then(r => r.ok ? r.json() : null).catch(() => null),
+  ]).then(([data, topo, districts]) => { DATA = data; TOPO = topo; DISTRICTS = districts; init(); }).catch(err => {
     document.getElementById('main').insertAdjacentHTML('afterbegin', `<div class="loading">The data files could not be loaded. ${esc(err.message)}</div>`);
   });
 
@@ -540,7 +570,7 @@ body.present .present-exit { display: inline-flex; }
   function renderStrip() {
     const t = DATA.meta.totals || {};
     const states = Object.values(DATA.states);
-    const banStates = states.filter(s => s.law.tier === 'total' || s.law.tier === 'early');
+    const banStates = states.filter(isBanState);
     const totalStates = states.filter(s => s.law.tier === 'total');
     const flipsInBans = banStates.flatMap(rdFlips);
     const byChamber = (arr) => ['House', 'Senate', 'Governor'].map(c => `${arr.filter(f => f.chamber === c).length} ${c}`).join(' · ');
@@ -549,14 +579,15 @@ body.present .present-exit { display: inline-flex; }
     const protectWins = measures.filter(m => (m.effect === 'protect' && m.result === 'passed') || (m.effect === 'restrict' && m.result === 'failed')).length;
     const strip = document.getElementById('strip');
     strip.innerHTML = '';
-    const item = (label, value, sub, bar) => { const d = el('div', 'stat-item'); d.appendChild(el('div', 'label', label)); d.appendChild(el('div', 'value', value)); if (sub) d.appendChild(el('div', 'sub', sub)); if (bar) d.appendChild(bar); strip.appendChild(d); };
-    item('States with a total or 6‑week ban', String(banStates.length), `${totalStates.length} total · ${banStates.length - totalStates.length} six‑week`);
+    const item = (label, value, sub, bar) => { const d = el('div', 'stat-item'); d.appendChild(el('div', 'label', label)); if (typeof value === 'string') d.appendChild(el('div', 'value', value)); else d.appendChild(value); if (sub) d.appendChild(el('div', 'sub', sub)); if (bar) d.appendChild(bar); strip.appendChild(d); };
+    const pair = (parts) => { const p = el('div', 'pair'); parts.forEach(([n, label, cls]) => { if (n == null) return; const c = el('div', cls); c.appendChild(el('div', 'pn num', String(n))); c.appendChild(el('div', 'pl', label)); p.appendChild(c); }); return p; };
+    item('States with a total or six‑week ban', String(banStates.length), `${totalStates.length} total · ${banStates.length - totalStates.length} six‑week`);
     item('Seats flipped R→D in those states', String(flipsInBans.length), byChamber(flipsInBans));
     item('Seats flipped R→D nationwide', String(allRD.length), byChamber(allRD));
-    if (t.house) item('US House', `${t.house.D ?? '?'} D – ${t.house.R ?? '?'} R`, t.house.uncalled ? `${t.house.uncalled} undecided` : '', segbarEl([{ v: t.house.D, c: 'd', t: 'Democrats' }, { v: t.house.uncalled, c: 'o', t: 'undecided' }, { v: t.house.R, c: 'r', t: 'Republicans' }], 'bar'));
-    if (t.senate) item('US Senate', `${(t.senate.D ?? 0) + (t.senate.I ?? 0)} D – ${t.senate.R ?? '?'} R`, t.senate.I ? `incl. ${t.senate.I} independents` : '', segbarEl([{ v: (t.senate.D || 0) + (t.senate.I || 0), c: 'd', t: 'Democratic caucus' }, { v: t.senate.uncalled, c: 'o', t: 'undecided' }, { v: t.senate.R, c: 'r', t: 'Republicans' }], 'bar'));
-    if (t.governors) item('Governors', `${t.governors.D ?? '?'} D – ${t.governors.R ?? '?'} R`, `${states.filter(s => s.governor?.changed_in_2026).length} flipped in 2026`, segbarEl([{ v: t.governors.D, c: 'd', t: 'Democrats' }, { v: t.governors.R, c: 'r', t: 'Republicans' }], 'bar'));
-    if (t.trifectas) item('Trifectas', `${t.trifectas.D ?? '?'} D – ${t.trifectas.R ?? '?'} R`, `${t.trifectas.none ?? '?'} divided`, segbarEl([{ v: t.trifectas.D, c: 'd', t: 'Democratic' }, { v: t.trifectas.none, c: 'n', t: 'divided' }, { v: t.trifectas.R, c: 'r', t: 'Republican' }], 'bar'));
+    if (t.house) item('US House', pair([[t.house.D, 'Democrats', 'D'], [t.house.R, 'Republicans', 'R']]), t.house.uncalled ? `${t.house.uncalled} undecided` : '', segbarEl([{ v: t.house.D, c: 'd', t: 'Democrats' }, { v: t.house.uncalled, c: 'o', t: 'undecided' }, { v: t.house.R, c: 'r', t: 'Republicans' }], 'bar'));
+    if (t.senate) item('US Senate', pair([[(t.senate.D ?? 0) + (t.senate.I ?? 0), 'Democrats', 'D'], [t.senate.R, 'Republicans', 'R']]), t.senate.I ? `incl. ${t.senate.I} independents` : '', segbarEl([{ v: (t.senate.D || 0) + (t.senate.I || 0), c: 'd', t: 'Democratic caucus' }, { v: t.senate.uncalled, c: 'o', t: 'undecided' }, { v: t.senate.R, c: 'r', t: 'Republicans' }], 'bar'));
+    if (t.governors) item('Governors', pair([[t.governors.D, 'Democrats', 'D'], [t.governors.R, 'Republicans', 'R']]), `${states.filter(s => s.governor?.changed_in_2026).length} flipped in 2026`, segbarEl([{ v: t.governors.D, c: 'd', t: 'Democrats' }, { v: t.governors.R, c: 'r', t: 'Republicans' }], 'bar'));
+    if (t.trifectas) item('Trifectas', pair([[t.trifectas.D, 'Democratic', 'D'], [t.trifectas.R, 'Republican', 'R'], [t.trifectas.none, 'Divided', 'N']]), '', segbarEl([{ v: t.trifectas.D, c: 'd', t: 'Democratic' }, { v: t.trifectas.none, c: 'n', t: 'divided' }, { v: t.trifectas.R, c: 'r', t: 'Republican' }], 'bar'));
   }
 
   // ---------- tabs ----------
@@ -607,6 +638,7 @@ body.present .present-exit { display: inline-flex; }
       .on('click', (ev, d) => select(BY_FIPS[d.id]))
       .on('keydown', (ev, d) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(BY_FIPS[d.id]); } });
     svg.append('g').attr('class', 'hatches').selectAll('path').data(features).join('path').attr('class', 'hatch').attr('d', path).attr('data-abbr', d => BY_FIPS[d.id]).attr('pointer-events', 'none').attr('opacity', 0);
+    buildDistricts(svg, defs);
     features.forEach(f => { centroids[BY_FIPS[f.id]] = path.centroid(f); });
     const nudge = { FL: [14, 0], LA: [-10, 0], MI: [12, 16], ID: [0, 12], CA: [-6, 0], NY: [8, -4], VA: [10, 0] };
     Object.entries(nudge).forEach(([a, [dx, dy]]) => { if (centroids[a]) centroids[a] = [centroids[a][0] + dx, centroids[a][1] + dy]; });
@@ -626,18 +658,74 @@ body.present .present-exit { display: inline-flex; }
     });
     svg.append('g').attr('class', 'markers');
   }
+  function buildDistricts(svg, defs) {
+    const dg = svg.append('g').attr('class', 'districts').attr('display', 'none');
+    if (!DISTRICTS) return;
+    const dfeats = topojson.feature(DISTRICTS, DISTRICTS.objects.districts).features;
+    // Clip each state's districts to the state outline so water in the raw Census files is hidden.
+    features.forEach(f => { defs.append('clipPath').attr('id', `clip-${BY_FIPS[f.id]}`).append('path').attr('d', path(f)); });
+    const byState = d3.group(dfeats, f => f.properties.st);
+    byState.forEach((fs, st) => {
+      const g = dg.append('g').attr('clip-path', `url(#clip-${st})`);
+      g.selectAll('path.district').data(fs).join('path').attr('class', 'district').attr('d', path).attr('data-id', f => f.properties.id).attr('data-abbr', st)
+        .on('mousemove', (ev, f) => showDistrictTip(ev, f.properties)).on('mouseleave', hideTip).on('click', (ev, f) => select(st));
+      g.selectAll('path.district-hatch').data(fs).join('path').attr('class', 'district-hatch').attr('d', path).attr('data-id', f => f.properties.id).attr('data-abbr', st).attr('pointer-events', 'none').attr('fill', 'none');
+    });
+    dg.append('path').attr('class', 'state-border').attr('d', path(topojson.mesh(TOPO, TOPO.objects.states, (a, b) => a !== b && BY_FIPS[a.id] && BY_FIPS[b.id])));
+  }
+  function districtInfo(id) { return (DATA.districts || {})[id] || null; }
+  function districtFill(id) {
+    const d = districtInfo(id);
+    if (!d || d.party === 'uncalled') return cssVar('--neutral-soft');
+    return d.party === 'D' ? cssVar('--dem') : d.party === 'R' ? cssVar('--rep') : cssVar('--neutral');
+  }
+  function paintDistricts() {
+    const on = !!(LAYERS[layer].districts && DISTRICTS);
+    d3.select('#map .districts').attr('display', on ? null : 'none');
+    if (!on) return;
+    d3.selectAll('#map .district').each(function () {
+      const s = DATA.states[this.dataset.abbr];
+      d3.select(this).attr('fill', districtFill(this.dataset.id)).classed('dim', !!s && !inFocus(s));
+    });
+    d3.selectAll('#map .district-hatch').each(function () {
+      const d = districtInfo(this.dataset.id); const s = DATA.states[this.dataset.abbr];
+      const changed = !!(d && d.prev_party && d.party !== 'uncalled' && d.party !== d.prev_party);
+      d3.select(this).attr('fill', changed ? 'url(#hatch-light)' : 'none').classed('dim', !!s && !inFocus(s));
+    });
+  }
+  function showDistrictTip(ev, p) {
+    const s = DATA.states[p.st]; if (!s) return;
+    const d = districtInfo(p.id);
+    tip.innerHTML = '';
+    tip.appendChild(el('strong', null, `${p.id} · ${s.name}`));
+    const rows = [];
+    if (d) {
+      rows.push(['Winner', d.party === 'uncalled' ? 'Undecided' : `${esc(d.winner)} (${esc(d.party)})`]);
+      if (d.margin_pct != null && d.party !== 'uncalled') rows.push(['Margin', `${d.party}+${(+d.margin_pct).toFixed(1)}`]);
+      if (d.prev_party && d.party !== 'uncalled' && d.party !== d.prev_party) rows.push(['Flipped', `${d.prev_party}→${d.party}`]);
+      if (d.status && d.status !== 'called') rows.push(['Status', d.status]);
+    } else rows.push(['Winner', 'No result on file']);
+    rows.push(['Abortion law', `${esc(s.law.cutoff)}`]);
+    rows.forEach(([k, v]) => { const r = el('div', 'row'); r.appendChild(el('span', null, k)); r.appendChild(el('span', null, v)); tip.appendChild(r); });
+    const holder = document.getElementById('mapHolder').getBoundingClientRect();
+    const x = ev.clientX - holder.left, y = ev.clientY - holder.top;
+    tip.style.left = `${Math.max(0, Math.min(x + 14, holder.width - 270))}px`;
+    tip.style.top = `${y + 14}px`;
+    tip.style.opacity = 1;
+  }
   function buildStripes() {
     const g = d3.select('#stripes');
     g.selectAll('*').remove();
-    ['D', 'R', 'I'].forEach(gp => ['D', 'R', 'split'].forEach(lc => {
-      const pat = g.append('pattern').attr('id', `stripe-${gp}-${lc}`).attr('patternUnits', 'userSpaceOnUse').attr('width', 12).attr('height', 12).attr('patternTransform', 'rotate(45)');
-      pat.append('rect').attr('width', 12).attr('height', 12).attr('fill', partyColor(lc));
-      pat.append('rect').attr('width', 6).attr('height', 12).attr('fill', partyColor(gp));
-    }));
+    [['stripe-divided', cssVar('--rep'), cssVar('--dem')], ['stripe-split', cssVar('--neutral-soft'), cssVar('--neutral')]].forEach(([id, a, b]) => {
+      const pat = g.append('pattern').attr('id', id).attr('patternUnits', 'userSpaceOnUse').attr('width', 12).attr('height', 12).attr('patternTransform', 'rotate(45)');
+      pat.append('rect').attr('width', 12).attr('height', 12).attr('fill', a);
+      pat.append('rect').attr('width', 6).attr('height', 12).attr('fill', b);
+    });
   }
   function paint() {
     const L = LAYERS[layer];
-    if (layer === 'trifectas') buildStripes();
+    if (layer === 'trifectas' || layer === 'senate') buildStripes();
+    paintDistricts();
     d3.selectAll('#map .state').each(function () {
       const a = this.dataset.abbr; const s = DATA.states[a]; if (!s) return;
       d3.select(this).attr('fill', L.fill(s)).classed('selected', a === selected).classed('dim', !inFocus(s));
@@ -647,6 +735,7 @@ body.present .present-exit { display: inline-flex; }
       const on = L.hatch && L.hatch(s);
       d3.select(this).attr('opacity', on ? 1 : 0).attr('fill', on ? `url(#${L.textDark && L.textDark(s) ? 'hatch-dark' : 'hatch-light'})` : 'none').classed('dim', !inFocus(s));
     });
+    d3.selectAll('#map .state-border').classed('dim', false);
     d3.selectAll('#map .state-label, #map .smallstate text').each(function () {
       const s = DATA.states[this.dataset.abbr]; if (!s) return;
       d3.select(this).classed('dark', !!(L.textDark && L.textDark(s))).classed('dim', !inFocus(s));
@@ -723,7 +812,7 @@ body.present .present-exit { display: inline-flex; }
     if (!abbr) {
       const e = el('div', 'drawer-empty');
       e.appendChild(el('h3', null, 'Select a state'));
-      const states = Object.values(DATA.states).filter(s => (s.law.tier === 'total' || s.law.tier === 'early') && rdFlips(s).length).sort((a, b) => rdFlips(b).length - rdFlips(a).length);
+      const states = Object.values(DATA.states).filter(s => isBanState(s) && rdFlips(s).length).sort((a, b) => rdFlips(b).length - rdFlips(a).length);
       if (states.length) {
         e.appendChild(el('p', null, 'Ban states where Democrats flipped seats:'));
         const ul = el('ul');
@@ -953,7 +1042,7 @@ body.present .present-exit { display: inline-flex; }
       const st = el('td'); st.appendChild(el('span', null, f.state)); const sub = el('span', 'sub'); sub.appendChild(pill(`pill tier ${TIERS[f.tier]?.css}`, TIERS[f.tier]?.short || f.tier)); st.appendChild(sub); tr.appendChild(st);
       const w = el('td'); w.appendChild(el('strong', null, `${esc(f.winner)} (${esc(f.winner_party)})`)); if (f.winner_pct != null) w.appendChild(el('span', 'sub', fmtPct(f.winner_pct))); tr.appendChild(w);
       const l = el('td'); l.appendChild(el('span', null, `${esc(f.loser || '—')}${f.loser_party ? ` (${esc(f.loser_party)})` : ''}`)); l.appendChild(el('span', 'sub', f.open_seat ? `Open seat${f.incumbent_name ? `, was ${esc(f.incumbent_name)}` : ''}` : 'Incumbent')); if (f.loser_pct != null) l.appendChild(el('span', 'sub', fmtPct(f.loser_pct))); tr.appendChild(l);
-      const m = el('td', 'num'); const bar = el('span', 'margin-bar'); bar.style.width = `${Math.max(4, (+f.margin_pct || 0) / maxMargin * 60)}px`; if (f.flip !== 'R→D') bar.style.background = cssVar('--rep'); m.appendChild(bar); m.appendChild(el('strong', 'num', f.margin_pct != null ? `${f.flip === 'R→D' ? 'D' : 'R'}+${(+f.margin_pct).toFixed(1)}` : '—')); tr.appendChild(m);
+      const m = el('td', 'num'); const mc = el('span', 'mcell'); const bar = el('span', 'margin-bar'); bar.style.width = `${Math.max(4, (+f.margin_pct || 0) / maxMargin * 64)}px`; if (f.flip !== 'R→D') bar.style.background = cssVar('--rep'); mc.appendChild(bar); mc.appendChild(el('strong', 'num', f.margin_pct != null ? `${f.flip === 'R→D' ? 'D' : 'R'}+${(+f.margin_pct).toFixed(1)}` : '—')); m.appendChild(mc); tr.appendChild(m);
       const tcell = el('td', 'num trump-cell');
       if (f.chamber === 'House') { tcell.appendChild(el('strong', 'num', fmtMargin(f.trump_2024_margin))); tcell.appendChild(el('span', 'sub', '2024, district')); }
       else if (f.trump) { ['2016', '2020', '2024'].forEach(y => { const v = f.trump[y]?.margin; const d = el('div'); d.appendChild(el('span', 'yr', y)); d.appendChild(el('strong', 'num', fmtMargin(v))); tcell.appendChild(d); }); }
